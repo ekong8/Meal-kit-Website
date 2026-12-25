@@ -146,6 +146,37 @@ button:hover {
   color: #1e925ce7;
 }
 
+/* 상단 메뉴가 고정되어 있어 hero가 없는 페이지는 위쪽을 비워 둡니다. */
+.page {
+  padding-top: 100px;
+  min-height: 70vh;
+}
+
+.message {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.message p {
+  padding: 16px 0;
+}
+
+.category-list {
+  list-style: none;
+  margin: 16px 0;
+}
+
+.category-list li {
+  color: black;
+  width: auto;
+  margin-bottom: 8px;
+}
+
+.category-list form {
+  display: inline-block;
+  margin-left: 12px;
+}
+
 /* Menu */
 main h1 {
   text-align: center;
@@ -246,12 +277,11 @@ main {
 }
 
 .top-meal-menu {
-  width: 60%;
+  width: 86%;
   margin: 0 auto;
-  display: flex;
-  justify-content: center;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
 }
 
 .top-meal-menu .meal-box {
@@ -337,14 +367,6 @@ footer .icons {
   padding: 20px 0;
 }
 
-.btm-cta {
-  margin-top: 100px;
-  width: 100%;
-  height: 300px;
-  background-image: url("https://png.pngtree.com/thumb_back/fh260/back_our/20190622/ourmid/pngtree-gourmet-cuisine-minimalist-background-image_210199.jpg");
-  background-repeat: no-repeat;
-  background-size: cover;
-}
 
 .tooltip {
   position: relative;
@@ -449,12 +471,7 @@ footer .icons {
     width: auto;
     height: 30px;
   }
-  .btm-cta {
-    width: 100%;
-    height: 200px;
-    background-size: 100%;
   }
-}
 
 @media (min-width: 481px) and (max-width: 768px) {
   * {
@@ -526,9 +543,13 @@ footer .icons {
     width: auto;
     height: 30px;
   }
-  .btm-cta {
-    width: 100%;
-    height: 200px;
-    background-size: 100%;
   }
+
+.dashboard {
+  padding: 24px;
+}
+
+.dashboard td,
+.dashboard th {
+  padding: 8px;
 }

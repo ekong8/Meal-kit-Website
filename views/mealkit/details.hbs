@@ -1,25 +1,27 @@
 <link rel="stylesheet" href="/css/order.css">
- <div id="details" class="details">
+<div id="details" class="details">
     <form class="details-form" action="/order/cart?_method=PUT" method="post">
-            <h2>{{name}}</h2>
-            <br>
-            <hr>
-            <br>
-            <figure>
-                <img src="/uploads/{{pic}}" width="500" height="300">
-                <p>{{desc}}</p>
-                <p>Price: ${{price}}</p>
-                <p>Cooking Time: {{cookingTime}}min</p>
-                <p>Number of servings: {{servings}}</p>
-                <p>Calories per serving: {{calories}}cal</p>
-            </figure>
+        <h2>{{meal.name}}</h2>
+        <br>
+        <hr>
+        <br>
+        <figure>
+            <img src="{{meal.pic}}" alt="{{meal.name}}" width="500" height="300">
+            <p>{{meal.desc}}</p>
+            <p>Price: ${{money meal.price}}</p>
+            <p>Cooking time: {{meal.cookingTime}} min</p>
+            <p>Servings: {{meal.servings}}</p>
+            <p>Calories per serving: {{meal.calories}} kcal</p>
+        </figure>
         <br>
         {{#if user}}
-        <label>Quantity</label>
-        <input type="number" placeholder="0" step="1" min="0" name="quantity" id="quantity"> <br>
-        <input type="hidden" name="mealId" value="{{_id}}" />
-        <input type="submit" class= "btn-primary" value="Add To Cart">
-        <input type="button" class="btn-primary" onclick="location.href='/menu'" value="Back to the menu">
+        <label for="quantity">Quantity</label>
+        <input type="number" value="1" step="1" min="1" max="{{maxQuantity}}" name="quantity" id="quantity" required> <br>
+        <input type="hidden" name="mealId" value="{{meal._id}}" />
+        <input type="submit" class="btn-primary" value="Add To Cart">
+        {{else}}
+        <p><a href="/user/login">Log in</a> to order this meal.</p>
         {{/if}}
+        <input type="button" class="btn-primary" onclick="location.href='/menu'" value="Back to the menu">
     </form>
 </div>

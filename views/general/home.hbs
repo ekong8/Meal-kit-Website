@@ -2,25 +2,22 @@
     <h1 id="learn">How it works?</h1>
     <div class="content">
         <div class="box">
-            <img src="https://www.doofood.com/assets/shared/images/doofood_work_images/Feb201821/oShQ94IeUjDLgEa.jpg"
-                alt="image1">
+            <img src="/img/meals/squid-mixed-stew.jpg" alt="Squid mixed stew">
             <p>
-                Choose delivery date & recipe from the menu page
+                Choose a recipe from the menu
             </p>
         </div>
 
         <div class="box">
-            <img src="https://www.doofood.com/assets/shared/images/doofood_work_images/Feb201821/fB7Fbm5xKAa1lvH.jpg"
-                alt="image2">
+            <img src="/img/meals/bibimbap.jpg" alt="Bibimbap">
             <p>
-                Prepped ingredients and recipes are delivered to your doorstep
+                Add it to your cart and check the total
             </p>
         </div>
         <div class="box">
-            <img src="https://www.doofood.com/assets/shared/images/doofood_work_images/Feb201821/oD6dn5aw3zK0TrP.jpg"
-                alt="image3">
+            <img src="/img/meals/cold-soba.jpg" alt="Cold soba noodles">
             <p>
-                Food made from scratch so you can enjoy with your family!
+                Place the order and see it in your order history
             </p>
         </div>
     </div>
@@ -31,13 +28,12 @@
     <div class="top-meal-menu">
         {{#each meals}}
         <div class="meals-box">
-            <img src="/uploads/{{pic}}" alt="">
+            <img src="{{pic}}" alt="{{name}}">
             <h3>{{name}}</h3>
-            <button type="button" onclick="location.href='/order/details/{{_id}}'">${{price}}</button>
+            <button type="button" onclick="location.href='/order/details/{{_id}}'">${{money price}}</button>
             <p>{{included}}</p>
         </div>
         {{/each}}
     </div>
     <a href="/menu"><button>K-Food all Menu</button></a>
 </div>
-<div class="btm-cta"></div>

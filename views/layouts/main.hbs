@@ -2,8 +2,8 @@
 
 <body>
     {{> navbar}}
-    {{> hero}}
-    <div class="container">
+    {{#if showHero}}{{> hero}}{{/if}}
+    <div class="container{{#unless showHero}} page{{/unless}}">
         {{{body}}}
     </div>
     {{> footer}}

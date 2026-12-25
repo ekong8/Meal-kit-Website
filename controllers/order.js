@@ -1,196 +1,75 @@
 const express = require("express")
-const router = express.Router()
-const { isLoggedIn, isAdmin } = require("../middleware/user")
-const mealkitModel = require("../models/meal")
-const cartModel = require("../models/cart")
-const orderModel = require("../models/order")
-const sgMail = require("@sendgrid/mail")
-const _ = require("lodash")
+const Meal = require("../models/meal")
+const Order = require("../models/order")
+const mailer = require("../lib/mailer")
 const viewEngine = require("../renderer")
-sgMail.setApiKey(process.env.SENDGRID_API_KEY)
+const { MAX_QUANTITY, getCartView, addToCart, removeFromCart } = require("../services/cart")
+const { checkout } = require("../services/checkout")
+const { OrderError } = require("../services/errors")
+const asyncHandler = require("../middleware/asyncHandler")
+const { isLoggedIn } = require("../middleware/user")
 
-router.get("/details/:id", (req, res) => {
-  const errors = []
-  mealkitModel
-    .findOne({ _id: req.params.id })
-    .then((meal) => {
-      res.render("mealkit/details", {
-        title: "mealkits",
-        pic: meal.pic,
-        name: meal.name,
-        price: meal.price,
-        desc: meal.desc,
-        cookingTime: meal.cookingTime,
-        servings: meal.servings,
-        calories: meal.calories,
-        _id: req.params.id,
-        errors,
-      })
-    })
-    .catch((err) =>
-      console.log(`Error happened when finding product in the database :${err}`)
-    )
-})
+const router = express.Router()
 
-router.get("/cart", isLoggedIn, async (req, res) => {
-  let userCart = await cartModel
-    .findOne({ userId: req.session.user._id })
-    .populate("meals.meal")
-    .exec()
-  if (!userCart) {
-    userCart = await cartModel.create({ userId: req.session.user._id })
-  }
+const showOrderError = (res, err) =>
+  res.status(400).render("general/error", { title: "We could not process your request", message: err.message })
 
+router.get("/details/:id", asyncHandler(async (req, res, next) => {
+  const meal = await Meal.findById(req.params.id).lean()
+  if (!meal) return next()
+  res.render("mealkit/details", { meal, maxQuantity: MAX_QUANTITY })
+}))
+
+router.get("/cart", isLoggedIn, asyncHandler(async (req, res) => {
+  res.render("mealkit/cart", await getCartView(req.session.user._id))
+}))
+
+router.put("/cart", isLoggedIn, asyncHandler(async (req, res) => {
   try {
-    const totalPrice = userCart.meals.reduce(
-      (prev, m) => prev + m.meal.price * m.quantity,
-      0
-    )
-
-    res.render("mealkit/cart", {
-      ...userCart.toObject(),
-      totalPrice: Math.round((totalPrice + Number.EPSILON) * 100) / 100,
-    })
-  } catch (err) {
-    res.render("general/error", {
-      title: "Failed to Add to Cart",
-      message: `Can not go to cart${err}`,
-    })
-  }
-})
-
-router.put("/cart", isLoggedIn, async (req, res) => {
-  const { mealId, quantity } = req.body
-
-  if (!mealId || !(await mealkitModel.findById(mealId))) {
-    res.render("general/error", {
-      title: "Failed to Add to Cart",
-      message: "No such meal was found.",
-    })
-    return
-  }
-
-  const parsedQuantity = parseInt(quantity)
-  if (isNaN(parsedQuantity)) {
-    res.render("general/error", {
-      title: "Failed to Add to Cart",
-      message: "Quantity is required.",
-    })
-    return
-  }
-
-  let userCart = await cartModel
-    .findOne({ userId: req.session.user._id })
-    .populate("meals.meal")
-    .exec()
-  if (!userCart) {
-    userCart = await cartModel.create({ userId: req.session.user._id })
-  }
-  try {
-    let newMeals = [...userCart.meals]
-    const existingMealIdx = userCart.meals.findIndex(
-      (m) => m.meal._id == mealId
-    )
-    if (existingMealIdx !== -1) {
-      newMeals[existingMealIdx].quantity += parsedQuantity
-    } else {
-      newMeals = [...newMeals, { meal: mealId, quantity: parsedQuantity }]
-    }
-
-    await userCart.updateOne({
-      meals: newMeals,
-    })
-
+    await addToCart(req.session.user._id, req.body.mealId, req.body.quantity)
     res.redirect("/order/cart")
   } catch (err) {
-    res.render("general/error", {
-      title: "Failed to Add to Cart",
-      message: `An error occured while adding meal to cart. (${err})`,
-    })
+    if (!(err instanceof OrderError)) throw err
+    showOrderError(res, err)
   }
-})
+}))
 
-router.post("/cart/checkout", isLoggedIn, async (req, res) => {
-  let userCart = await cartModel
-    .findOne({ userId: req.session.user._id })
-    .populate("meals.meal")
-  if (!userCart) {
-    userCart = await cartModel.create({ userId: req.session.user._id })
-  }
+router.delete("/cart/meal/:id", isLoggedIn, asyncHandler(async (req, res) => {
+  await removeFromCart(req.session.user._id, req.params.id)
+  res.redirect("/order/cart")
+}))
+
+router.post("/cart/checkout", isLoggedIn, asyncHandler(async (req, res) => {
+  let order
   try {
-    const order = await orderModel.create({
-      userId: userCart.userId,
-      details: userCart.meals.map((m) => ({
-        meal: m.meal._id,
-        quantity: m.quantity,
-      })),
-      totalPrice: userCart.meals.reduce(
-        (prev, m) => prev + m.meal.price * m.quantity,
-        0
-      ),
-    })
-
-    await userCart.updateOne({
-      meals: [],
-    })
-
-    const newOrder = await orderModel
-      .findById(order._id)
-      .populate("details.meal")
-    const { username, firstName, lastName } = req.session.user
-    const formattedOrder = {
-      ...newOrder.toObject(),
-      totalPrice:
-        Math.round((newOrder.totalPrice + Number.EPSILON) * 100) / 100,
-      createdAt: newOrder.createdAt.toLocaleString(),
-    }
-
-    const msg = {
-      to: username,
-      from: "ekong8@myseneca.ca",
-      subject: "K-Food Order Receipt",
-      html: await viewEngine.render(
-        __dirname + "/../views/templates/orderReceipt.hbs",
-        {
-          username,
-          firstName,
-          lastName,
-          ...formattedOrder,
-        }
-      ),
-    }
-    await sgMail.send(msg)
-
-    res.render("mealkit/confirm")
+    order = await checkout(req.session.user._id)
   } catch (err) {
-    res.render("general/error", {
-      title: "Failed to Checkout Cart",
-      message: `An error occured while processing your cart. (${err})`,
-    })
-  }
-})
-
-//delete cart
-router.delete("/cart/meal/:id", isLoggedIn, async (req, res) => {
-  let userCart = await cartModel.findOne({ userId: req.session.user._id })
-  if (!userCart) {
-    userCart = await cartModel.create({ userId: req.session.user._id })
+    if (!(err instanceof OrderError)) throw err
+    return showOrderError(res, err)
   }
 
+  // 주문은 이미 저장됐습니다. 메일은 기다리지 않고 보내며, 실패해도 주문 결과에 영향이 없습니다.
+  sendReceipt(req.session.user, order.toObject())
+  res.redirect(`/order/complete/${order.orderNumber}`)
+}))
+
+async function sendReceipt(user, order) {
   try {
-    const updatedMeals = userCart.meals.filter((m) => m.meal != req.params.id)
-
-    await userCart.updateOne({
-      meals: updatedMeals,
-    })
-
-    res.redirect("/order/cart")
+    const html = await viewEngine.render("views/templates/orderReceipt.hbs", { ...order, user })
+    await mailer.sendQuietly({ to: user.username, subject: "K-Food Order Receipt", html })
   } catch (err) {
-    res.render("general/error", {
-      title: "Failed to Remove from Cart",
-      message: `An error occured while removing meal from cart. (${err})`,
-    })
+    console.error("Failed to create the receipt:", err.message)
   }
-})
+}
+
+router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, next) => {
+  // userId까지 함께 찾아 다른 회원의 주문은 볼 수 없습니다.
+  const order = await Order.findOne({
+    orderNumber: req.params.orderNumber,
+    userId: req.session.user._id,
+  }).lean()
+  if (!order) return next()
+  res.render("mealkit/confirm", { order })
+}))
 
 module.exports = router

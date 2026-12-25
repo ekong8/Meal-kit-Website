@@ -1,5 +1,28 @@
- <link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/dashboard.css">
 <div id="dash" class="dashboard">
-    <h2>Welcome {{user.firstName}} {{user.lastName}}</h2> <br>
-
+    <h2>{{user.firstName}} {{user.lastName}}'s orders</h2> <br>
+    {{#if orders}}
+    <table>
+        <thead>
+            <tr>
+                <th>Order number</th>
+                <th>Date</th>
+                <th>Meals</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each orders}}
+            <tr>
+                <td><a href="/order/complete/{{orderNumber}}">{{orderNumber}}</a></td>
+                <td>{{date createdAt}}</td>
+                <td>{{#each details}}{{name}} x {{quantity}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+                <td>${{money totalPrice}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{else}}
+    <p>You have no orders yet. <a href="/menu">See the menu</a></p>
+    {{/if}}
 </div>

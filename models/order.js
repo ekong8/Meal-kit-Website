@@ -1,33 +1,22 @@
 const mongoose = require("mongoose")
-const Schema = mongoose.Schema
 
-const orderDetailSchema = new Schema({
-  meal: { type: mongoose.Schema.Types.ObjectId, ref: "mealPackage" },
-  quantity: Number,
-})
-
-const schema = new Schema(
+const orderSchema = new mongoose.Schema(
   {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-    },
-
-    details: {
-      type: [orderDetailSchema],
-      default: [],
-    },
-    totalPrice: {
-      type: Number,
-      required: true,
-    },
+    orderNumber: { type: String, required: true, unique: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "Users", required: true, index: true },
+    // 상품 가격이 나중에 바뀌어도 주문 기록은 그대로여야 하므로 주문 시점의 이름과 가격을 저장합니다.
+    details: [
+      {
+        _id: false,
+        meal: { type: mongoose.Schema.Types.ObjectId, ref: "mealPackage" },
+        name: { type: String, required: true },
+        price: { type: Number, required: true, min: 0 },
+        quantity: { type: Number, required: true, min: 1 },
+      },
+    ],
+    totalPrice: { type: Number, required: true, min: 0 },
   },
-  {
-    timestamps: {
-      createdAt: "createdAt",
-    },
-  }
+  { timestamps: true }
 )
 
-const model = mongoose.model("Order", schema)
-module.exports = model
+module.exports = mongoose.model("Order", orderSchema)

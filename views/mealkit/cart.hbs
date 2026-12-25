@@ -1,27 +1,28 @@
 <link rel="stylesheet" href="/css/order.css">
 <div id="cart" class="details">
     <div class="details-form">
-        <h2>Meal-kit in your cart, {{user.firstName}} {{user.lastName}}: </h2><br>
+        <h2>{{user.firstName}} {{user.lastName}}'s cart</h2><br>
         <hr>
-        {{#each meals}}
-        <p> {{meal.name}}</p><br>
-        <img src="/uploads/{{meal.pic}}" width="300" height="200" />
-        <p> Price: ${{meal.price}} </p>
-        <p>Quantity: {{quantity}}</p> <br>
-        <form method="POST" action="/order/cart/meal/{{meal._id}}?_method=DELETE" style="display: inline-block;">
-            <button type="submit" style="margin-left: 4px; margin-bottom:10px; display:inline-block;">Delete</button>
+        {{#each items}}
+        <p>{{name}}</p><br>
+        <img src="{{pic}}" alt="{{name}}" width="300" height="200" />
+        <p>${{money price}} x {{quantity}} = ${{money subtotal}}</p> <br>
+        <form method="POST" action="/order/cart/meal/{{_id}}?_method=DELETE" style="display: inline-block;">
+            <button type="submit" style="margin-bottom:10px;">Delete</button>
         </form>
         <hr>
         <br>
-        {{else}}<br>
-        Your cart is empty
-        {{/each}} <br> <br>
-        <p>Order total: ${{totalPrice}}</p>
+        {{else}}
         <br>
-        <b>
-            <form method="POST" action="/order/cart/checkout" style="display: inline-block">
-                <input type="submit" class="btn-primary" value="Check-out order" />
-            </form>
-        </b>
+        <p>Your cart is empty. <a href="/menu">See the menu</a></p>
+        {{/each}}
+        {{#if items}}
+        <p>Order total: <b>${{money totalPrice}}</b></p>
+        <br>
+        <form method="POST" action="/order/cart/checkout" style="display: inline-block"
+            onsubmit="this.querySelector('input').disabled = true">
+            <input type="submit" class="btn-primary" value="Place order" />
+        </form>
+        {{/if}}
     </div>
 </div>

@@ -1,0 +1,121 @@
+const { test, before, after } = require("node:test")
+const assert = require("node:assert/strict")
+const { start, stop, createClient, createMember } = require("./helpers")
+const Meal = require("../models/meal")
+const Order = require("../models/order")
+const User = require("../models/User")
+const mailer = require("../lib/mailer")
+const { checkout } = require("../services/checkout")
+const { getCartView } = require("../services/cart")
+
+let stew, pancake
+before(async () => {
+  await start()
+  stew = await Meal.findOne({ name: "Squid mixed stew" }) // $15.95
+  pancake = await Meal.findOne({ name: "Seafood scallion pancake" }) // $11.49
+})
+after(stop)
+
+const addToCart = (request, meal, quantity, extra = {}) =>
+  request("POST", "/order/cart?_method=PUT", { mealId: String(meal._id), quantity, ...extra })
+const ordersOf = async (username) => Order.find({ userId: (await User.findOne({ username }))._id })
+
+test("상품을 담아 주문하면 합계가 맞고 장바구니가 비워진다", async () => {
+  const { request, username } = await createMember()
+  await addToCart(request, stew, "2")
+  await addToCart(request, pancake, "1")
+
+  const response = await request("POST", "/order/cart/checkout")
+  assert.equal(response.status, 302)
+
+  const [order] = await ordersOf(username)
+  assert.equal(order.totalPrice, 43.39)
+  assert.match(order.orderNumber, /^KF-\d{8}-[0-9A-F]{8}$/)
+  assert.match((await request("GET", response.location)).body, /43\.39/)
+  assert.match((await request("GET", "/order/cart")).body, /Your cart is empty/)
+})
+
+test("화면에서 가격을 바꿔 보내도 DB의 가격으로 계산한다", async () => {
+  const { request, username } = await createMember()
+  await addToCart(request, stew, "1", { price: "0.01", totalPrice: "0.01" })
+  await request("POST", "/order/cart/checkout", { totalPrice: "0.01" })
+  assert.equal((await ordersOf(username))[0].totalPrice, 15.95)
+})
+
+test("음수, 0, 소수, 문자가 섞인 수량은 거절한다", async () => {
+  const { request, username } = await createMember()
+  for (const quantity of ["-3", "0", "1.5", "2abc", "", "21"]) {
+    assert.equal((await addToCart(request, stew, quantity)).status, 400, `quantity=${quantity}`)
+  }
+  assert.equal((await request("POST", "/order/cart/checkout")).status, 400)
+  assert.equal((await ordersOf(username)).length, 0)
+})
+
+test("같은 상품을 나눠 담아도 최대 수량을 넘을 수 없다", async () => {
+  const { request } = await createMember()
+  assert.equal((await addToCart(request, stew, "15")).status, 302)
+  assert.equal((await addToCart(request, stew, "6")).status, 400)
+  assert.equal((await addToCart(request, stew, "5")).status, 302)
+})
+
+test("빈 장바구니로는 주문할 수 없다", async () => {
+  const { request, username } = await createMember()
+  assert.equal((await request("POST", "/order/cart/checkout")).status, 400)
+  assert.equal((await ordersOf(username)).length, 0)
+})
+
+test("주문 버튼을 동시에 다섯 번 눌러도 주문은 한 건이다", async () => {
+  const { request, username } = await createMember()
+  await addToCart(request, stew, "1")
+  const responses = await Promise.all(Array.from({ length: 5 }, () => request("POST", "/order/cart/checkout")))
+  assert.equal(responses.filter((r) => r.status === 302).length, 1)
+  assert.equal((await ordersOf(username)).length, 1)
+})
+
+test("메일 발송이 실패해도 주문은 성공한다", async (t) => {
+  t.mock.method(console, "error", () => {})
+  const send = t.mock.method(mailer, "send", async () => {
+    throw new Error("mail server down")
+  })
+  const { request, username } = await createMember()
+  await addToCart(request, stew, "1")
+  assert.equal((await request("POST", "/order/cart/checkout")).status, 302)
+  assert.equal((await ordersOf(username)).length, 1)
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  assert.equal(send.mock.callCount(), 2) // 가입 메일 + 영수증 메일
+})
+
+test("주문 저장에 실패하면 장바구니를 되돌린다", async (t) => {
+  const { request, username } = await createMember()
+  await addToCart(request, stew, "2")
+  const { _id } = await User.findOne({ username })
+
+  t.mock.method(Order, "create", async () => {
+    throw new Error("db error")
+  })
+  await assert.rejects(checkout(_id), /db error/)
+  const cart = await getCartView(_id)
+  assert.equal(cart.items[0].quantity, 2)
+})
+
+test("상품 가격이 바뀌어도 지난 주문 금액은 그대로다", async () => {
+  const { request, username } = await createMember()
+  const meal = await Meal.create({ ...pancake.toObject(), _id: undefined, name: "Price test", price: 10 })
+  await addToCart(request, meal, "1")
+  await request("POST", "/order/cart/checkout")
+  await Meal.updateOne({ _id: meal._id }, { price: 99 })
+  assert.equal((await ordersOf(username))[0].details[0].price, 10)
+})
+
+test("다른 회원의 주문은 볼 수 없다", async () => {
+  const owner = await createMember()
+  await addToCart(owner.request, stew, "1")
+  const { location } = await owner.request("POST", "/order/cart/checkout")
+  const stranger = await createMember()
+  assert.equal((await stranger.request("GET", location)).status, 404)
+})
+
+test("로그인하지 않으면 주문 기능을 쓸 수 없다", async () => {
+  const guest = createClient()
+  assert.equal((await guest("POST", "/order/cart/checkout")).location, "/user/login")
+})

@@ -8,9 +8,11 @@
     </nav>
     <div>
         {{#if user}}
-        <a href="/order/cart"><i class="fa fa-shopping-cart fa-2x" style="padding-right:15px;" aria-hidden="true"></i></a>
+        <a href="/order/cart" class="dash-name">Cart</a>
         <a href="/user/dashboard" class="dash-name">Hello, {{user.firstName}} {{user.lastName}}</a>
-        <button type="button" onclick="location.href='/user/logout'" class="btn2">Logout</button>
+        <form action="/user/logout" method="POST" style="display: inline-block;">
+            <button type="submit" class="btn2">Logout</button>
+        </form>
         {{else}}
         <button type="button" onclick="location.href='/user/registration'">Sign Up</button>
         <button type="button" onclick="location.href='/user/login'" class="btn2">Login</button>

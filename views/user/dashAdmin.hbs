@@ -23,16 +23,11 @@
                      </div>
                  </td>
                  <td>
-                     {{#if category}}
-                     {{category.displayName}}
-
-                     {{else}}
-                     None
-                     {{/if}}
+                     {{categoryName}}
                  </td>
 
 
-                 <td>{{price}}</td>
+                 <td>{{money price}}</td>
                  <td>
                      <input type="checkbox" name="topmenu" {{#if topmenu}} checked {{/if}}disabled />
                  </td>
@@ -61,3 +56,19 @@
          </tfoot>
      </table>
  </div>
+<div class="dashboard">
+    <h3>Categories</h3>
+    <ul class="category-list">
+        {{#each categories}}
+        <li>{{displayName}}
+            <form method="POST" action="/mealkit/category/{{name}}?_method=DELETE">
+                <button type="submit">Delete</button>
+            </form>
+        </li>
+        {{/each}}
+    </ul>
+    <form method="POST" action="/mealkit/category">
+        <input name="name" placeholder="New category name" required />
+        <button type="submit">Add</button>
+    </form>
+</div>

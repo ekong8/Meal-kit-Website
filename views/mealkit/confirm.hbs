@@ -1,10 +1,31 @@
-<link rel="stylesheet" href="/css/registration.css">
-<div class="page-content">
-<div class="email"><img src="https://www.seekpng.com/png/small/299-2993199_place-order-icon-png-lead-time-icon-png.png" alt="" width="300px">
-<h2>Successful your meal-kit order!</h2> <br>
-    <p>Thank you for order<br>You can get mail for your order list</p>
-    <div class="cta">
-        <a href="/"><button>Home</button></a>
-    </div>
-</div>
+<link rel="stylesheet" href="/css/dashboard.css">
+<div class="dashboard">
+    <h2>Your order is complete</h2> <br>
+    <p>Order number: <b>{{order.orderNumber}}</b> · {{date order.createdAt}}</p> <br>
+    <table>
+        <thead>
+            <tr>
+                <th>Meal</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each order.details}}
+            <tr>
+                <td>{{name}}</td>
+                <td>${{money price}}</td>
+                <td>{{quantity}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2"><b>Total</b></td>
+                <td><b>${{money order.totalPrice}}</b></td>
+            </tr>
+        </tfoot>
+    </table>
+    <br>
+    <p><a href="/user/dashboard/user">My orders</a> · <a href="/menu">Menu</a></p>
 </div>

@@ -1,15 +1,15 @@
 <link rel="stylesheet" href="/css/menu.css">
 <main>
-    {{#each meals}}
+    {{#each groups}}
     <div class="title">
-        <h2>{{@key}}</h2>
+        <h2>{{displayName}}</h2>
     </div>
     <div class="menu">
-        {{#each this}}
+        {{#each meals}}
         <div class="meals-box">
-            <img src="/uploads/{{pic}}" alt="">
+            <img src="{{pic}}" alt="{{name}}">
             <h3>{{name}}</h3>
-            <button type="button" onclick="location.href='/order/details/{{_id}}'">${{price}}</button>
+            <button type="button" onclick="location.href='/order/details/{{_id}}'">${{money price}}</button>
             <p>{{included}}</p>
         </div>
         {{/each}}

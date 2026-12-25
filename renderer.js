@@ -1,10 +1,11 @@
-const exphbs = require("express-handlebars")
-const helpers = require("handlebars-helpers")()
+const { create } = require("express-handlebars")
 
-const handlebars = exphbs.create({
+module.exports = create({
   extname: ".hbs",
   defaultLayout: "main",
-  helpers,
+  helpers: {
+    money: (value) => Number(value || 0).toFixed(2),
+    date: (value) => new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC",
+    eq: (a, b) => a === b,
+  },
 })
-
-module.exports = handlebars

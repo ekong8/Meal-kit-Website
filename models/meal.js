@@ -1,53 +1,17 @@
 const mongoose = require("mongoose")
-const Schema = mongoose.Schema
 
-//Define the user schema
-
-const mealSchema = new Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  included: {
-    type: String,
-    required: true,
-  },
-  desc: {
-    type: String,
-    required: true,
-  },
-  category: {
-    type: String,
-    required: true,
-  },
-  price: {
-    type: Number,
-    required: true,
-  },
-  cookingTime: {
-    type: Number,
-    required: true,
-  },
-  servings: {
-    type: Number,
-    required: true,
-  },
-  calories: {
-    type: Number,
-    required: true,
-  },
-  createdData: {
-    type: Date,
-    default: Date.now(),
-  },
-  topmenu: {
-    type: Boolean,
-    default: false,
-  },
-  pic: {
-    type: String,
-  },
+const mealSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  included: { type: String, required: true, trim: true },
+  desc: { type: String, required: true, trim: true },
+  category: { type: String, required: true },
+  price: { type: Number, required: true, min: 0.01 },
+  cookingTime: { type: Number, required: true, min: 1 },
+  servings: { type: Number, required: true, min: 1 },
+  calories: { type: Number, required: true, min: 0 },
+  topmenu: { type: Boolean, default: false },
+  pic: { type: String }, // 예: /img/meals/bibimbap.jpg
+  createdAt: { type: Date, default: Date.now },
 })
 
-const mealkitModel = mongoose.model("mealPackage", mealSchema)
-module.exports = mealkitModel
+module.exports = mongoose.model("mealPackage", mealSchema)

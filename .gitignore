@@ -1,5 +1,7 @@
-**/*.pdf
-.vscode
 node_modules
-**/.DS_Store
-config
+.env
+config/.env
+public/uploads/*
+!public/uploads/.gitkeep
+.vscode
+.DS_Store

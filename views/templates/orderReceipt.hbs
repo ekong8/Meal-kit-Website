@@ -14,7 +14,7 @@
         }
 
         .mail-content {
-            border: 1.5px solid lightgray;
+            border: 1.5px solid gray;
             border-radius: 5px;
         }
 
@@ -32,7 +32,7 @@
         }
 
         .mail-text {
-            color: lightgray;
+            color: gray;
             font-family: Arial;
             text-align: center;
         }
@@ -58,22 +58,16 @@
 </head>
 
 <body>
-    <h1 class="mail-title">
-        Order Receipt
-    </h1>
+    <h1 class="mail-title">Order Receipt</h1>
     <div class="mail-content">
-        <p class="mail-text">Order Date: {{createdAt}}</p>
-        <h3 class="mail-head">Hello, {{firstName}} {{lastName}} </h3><br>
-        <p class="mail-text">You are successfully ordered meal-kit!</p><br>
-        <hr><br>
+        <h3 class="mail-head">Hello, {{user.firstName}} {{user.lastName}}</h3>
+        <p class="mail-text">Order number: {{orderNumber}}<br>Order date: {{date createdAt}}</p>
+        <hr>
         <div class="mail-text">
             {{#each details}}
-            <img src="https://ekong8.herokuapp.com/uploads/{{meal.pic}}" width="300" height="200" />
-            <p>{{meal.name}}</p>
-            <p>Price: ${{meal.price}}</p>
-            <p>Quantity: {{quantity}}</p>
+            <p>{{name}}: ${{money price}} x {{quantity}}</p>
             {{/each}}
-            <p>Total: ${{totalPrice}}</p>
+            <p><b>Total: ${{money totalPrice}}</b></p>
         </div>
     </div>
 </body>

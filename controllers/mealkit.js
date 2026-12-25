@@ -1,457 +1,114 @@
-const express = require("express")
-const { parse } = require("path")
-const router = express.Router()
+const crypto = require("crypto")
 const path = require("path")
-const { isLoggedIn, isAdmin } = require("../middleware/user")
-const mealkitModel = require("../models/meal")
-const mealCategoryModel = require("../models/mealCategory")
-const cartModel = require("../models/cart")
-const fs = require("fs")
+const express = require("express")
+const Meal = require("../models/meal")
+const Category = require("../models/mealCategory")
+const Cart = require("../models/cart")
+const asyncHandler = require("../middleware/asyncHandler")
+const { isAdmin } = require("../middleware/user")
 
-//add meal
-router.get("/create", isAdmin, isLoggedIn, async (req, res) => {
-  const categories = await mealCategoryModel.find({})
+const router = express.Router()
 
-  res.render("mealkit/create", {
-    categories: categories.map((c) => ({
-      _id: c._id,
-      name: c.name,
-      displayName: c.displayName,
-    })),
-  })
-})
+// 이 파일의 모든 기능은 관리자만 쓸 수 있습니다.
+router.use(isAdmin)
 
-//add meal
-router.post("/", isAdmin, isLoggedIn, async (req, res) => {
-  const {
-    name,
-    included,
-    desc,
-    category,
-    price,
-    cookingTime,
-    servings,
-    calories,
-    topmenu,
-  } = req.body
-  const err = {
-    name: [],
-    included: [],
-    desc: [],
-    category: [],
-    price: [],
-    cookingTime: [],
-    servings: [],
-    calories: [],
-    topmenu: [],
-    img: [],
-    other: [],
-  }
+const IMAGE_TYPES = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }
 
-  if (!name || name.length === 0) {
-    err.name.push("name is required.")
+async function validateMeal(body, image, { imageRequired }) {
+  const err = {}
+  const text = (field, label) => {
+    const value = body[field]?.trim()
+    if (!value) err[field] = [`${label} is required.`]
+    return value
   }
-
-  if (!included || included.length === 0) {
-    err.included.push("What is in cluded is required.")
-  }
-  if (!desc || desc.length === 0) {
-    err.desc.push("Description is requried.")
-  }
-  if (!category || category.length === 0) {
-    err.category.push("You must select category.")
-  }
-  if (!price || price.length === 0) {
-    err.price.push("Price is required.")
-  }
-  if (!cookingTime || cookingTime.length === 0) {
-    err.cookingTime.push("Cooking Time is required.")
-  }
-  if (!servings || servings.length === 0) {
-    err.servings.push("Servings is required.")
-  }
-  if (!calories || calories.length === 0) {
-    err.calories.push("Calory is required.")
-  }
-
-  let parsedTopMenu
-  if (!topmenu || topmenu.length === 0) {
-    err.topmenu.push("You must select top meal whether or not.")
-  } else {
-    if (topmenu === "yes") {
-      parsedTopMenu = true
-    } else if (topmenu === "no") {
-      parsedTopMenu = false
-    } else {
-      err.topmenu.push("Invalid top menu selected.")
+  const number = (field, label, min) => {
+    const value = Number(body[field])
+    if (!body[field]?.trim() || !Number.isFinite(value) || value < min) {
+      err[field] = [`${label} must be a number of ${min} or more.`]
     }
+    return value
   }
 
-  if (!req.files || !req.files.image) {
-    err.img.push("Please upload image.")
+  const values = {
+    name: text("name", "Title"),
+    included: text("included", "Included items"),
+    desc: text("desc", "Description"),
+    category: body.category,
+    price: Math.round(number("price", "Price", 0.01) * 100) / 100,
+    cookingTime: number("cookingTime", "Cooking time", 1),
+    servings: number("servings", "Servings", 1),
+    calories: number("calories", "Calories", 0),
+    topmenu: body.topmenu === "yes",
   }
+  if (!["yes", "no"].includes(body.topmenu)) err.topmenu = ["Please select yes or no."]
+  if (!(await Category.exists({ name: String(body.category) }))) err.category = ["Please select a category."]
+  if (imageRequired && !image) err.image = ["Please upload an image."]
+  if (image && !IMAGE_TYPES[image.mimetype]) err.image = ["Only JPG, PNG and WEBP images are allowed."]
 
-  const parsedPrice = parseFloat(price)
-  if (isNaN(parsedPrice)) {
-    err.price.push("price is not a number.")
+  return { values, err, valid: Object.keys(err).length === 0 }
+}
+
+// 사용자가 올린 파일 이름은 쓰지 않고 새 이름을 만듭니다.
+async function saveImage(image) {
+  const filename = crypto.randomUUID() + IMAGE_TYPES[image.mimetype]
+  await image.mv(path.join("public", "uploads", filename))
+  return `/uploads/${filename}`
+}
+
+const renderForm = async (res, view, data, status = 200) =>
+  res.status(status).render(view, { ...data, categories: await Category.find().lean() })
+
+router.get("/create", asyncHandler((req, res) => renderForm(res, "mealkit/create", {})))
+
+router.post("/", asyncHandler(async (req, res) => {
+  const image = req.files?.image
+  const { values, err, valid } = await validateMeal(req.body, image, { imageRequired: true })
+  if (!valid) return renderForm(res, "mealkit/create", { meal: req.body, err }, 400)
+
+  await Meal.create({ ...values, pic: await saveImage(image) })
+  res.redirect("/user/dashboard")
+}))
+
+router.get("/edit/:id", asyncHandler(async (req, res, next) => {
+  const meal = await Meal.findById(req.params.id).lean()
+  if (!meal) return next()
+  await renderForm(res, "mealkit/edit", { meal: { ...meal, topmenu: meal.topmenu ? "yes" : "no" } })
+}))
+
+router.post("/category", asyncHandler(async (req, res) => {
+  const name = req.body.name?.trim()
+  if (!name) return res.status(400).send("Name is required.")
+  if (await Category.exists({ name })) return res.status(409).send("This category already exists.")
+  await Category.create({ name, displayName: req.body.displayName?.trim() || name })
+  res.redirect("/user/dashboard")
+}))
+
+router.delete("/category/:name", asyncHandler(async (req, res) => {
+  if (await Meal.exists({ category: req.params.name })) {
+    return res.status(409).send("Meals are still using this category.")
   }
+  await Category.deleteOne({ name: req.params.name })
+  res.redirect("/user/dashboard")
+}))
 
-  const parsedTime = parseFloat(cookingTime)
-  if (isNaN(parsedTime)) {
-    err.cookingTime.push("Cooking time is not a number.")
-  }
+router.put("/:id", asyncHandler(async (req, res, next) => {
+  const meal = await Meal.findById(req.params.id)
+  if (!meal) return next()
 
-  const parsedServing = parseFloat(servings)
-  if (isNaN(parsedServing)) {
-    err.servings.push("Serving is not a number.")
-  }
+  const image = req.files?.image
+  const { values, err, valid } = await validateMeal(req.body, image, { imageRequired: false })
+  if (!valid) return renderForm(res, "mealkit/edit", { meal: { ...req.body, _id: meal._id, pic: meal.pic }, err }, 400)
 
-  const parsedCalory = parseFloat(calories)
-  if (isNaN(parsedCalory)) {
-    err.calories.push("Calories is not a number.")
-  }
+  meal.set(values)
+  if (image) meal.pic = await saveImage(image) // 새 이미지를 올렸을 때만 바꿉니다.
+  await meal.save()
+  res.redirect("/user/dashboard")
+}))
 
-  const foundCategory = await mealCategoryModel.findOne({ name: category })
-  if (!foundCategory) {
-    err.category.push("Invalid category name.")
-  }
-
-  if (Object.values(err).every((arr) => arr.length == 0)) {
-    const meal = new mealkitModel({
-      name: name,
-      included: included,
-      desc: desc.trim(),
-      category,
-      price: parsedPrice,
-      cookingTime: parsedTime,
-      servings: parsedServing,
-      calories: parsedCalory,
-      topmenu: parsedTopMenu,
-    })
-
-    meal
-      .save()
-      .then((meal) => {
-        req.files.image.name = `meal_image_${meal._id}${
-          path.parse(req.files.image.name).ext
-        }`
-
-        req.files.image
-          .mv(`public/uploads/${req.files.image.name}`)
-          .then(() => {
-            mealkitModel
-              .updateOne(
-                {
-                  _id: meal._id,
-                },
-                {
-                  pic: req.files.image.name,
-                }
-              )
-              .then(() => {})
-          })
-
-        console.log("User has been saved to the database.")
-      })
-      .catch((err) => {
-        console.log(`Error inserting the user in the database.  ${err}`)
-      })
-
-    res.redirect("/user/dashboard")
-  } else {
-    const categories = await mealCategoryModel.find({})
-
-    res.render("mealkit/create", {
-      name,
-      included,
-      desc,
-      category: foundCategory ? foundCategory : null,
-      price,
-      cookingTime,
-      servings,
-      calories,
-      topmenu,
-      categories: categories.map((c) => ({
-        _id: c._id,
-        name: c.name,
-        displayName: c.displayName,
-      })),
-      err,
-    })
-  }
-})
-
-//edit meal
-router.get("/edit/:id", isAdmin, isLoggedIn, async (req, res) => {
-  try {
-    const meal = await mealkitModel.findById(req.params.id)
-    const {
-      _id,
-      name,
-      included,
-      desc,
-      category,
-      price,
-      cookingTime,
-      servings,
-      calories,
-      topmenu,
-      pic,
-    } = meal
-
-    const categories = await mealCategoryModel.find({})
-    const foundCategory = await mealCategoryModel.findOne({ name: category })
-    res.render("mealkit/edit", {
-      _id,
-      name,
-      included,
-      desc,
-      category: foundCategory ? foundCategory : null,
-      price,
-      cookingTime,
-      servings,
-      calories,
-      topmenu,
-      pic,
-      categories: categories.map((c) => ({
-        _id: c._id,
-        name: c.name,
-        displayName: c.displayName,
-      })),
-    })
-  } catch (err) {
-    res.render("general/error", {
-      title: `Error: meal ${_id}`,
-      message: `No matching meal with id ${_id} found.`,
-    })
-  }
-})
-//update edit meal
-router.put("/:id", isAdmin, isLoggedIn, async (req, res) => {
-  const { id } = req.params
-
-  const meal = await mealkitModel.findById(id)
-  if (!meal) {
-    res.render("general/error", {
-      title: `Error: meal ${id}`,
-      message: `No matching meal with id ${id} found.`,
-    })
-
-    return
-  }
-
-  const {
-    name,
-    included,
-    desc,
-    category,
-    price,
-    cookingTime,
-    servings,
-    calories,
-    topmenu,
-  } = req.body
-  const { pic } = meal
-  const err = {
-    name: [],
-    included: [],
-    desc: [],
-    category: [],
-    price: [],
-    cookingTime: [],
-    servings: [],
-    calories: [],
-    topmenu: [],
-    img: [],
-    other: [],
-  }
-
-  if (!name || name.length === 0) {
-    err.name.push("name is required.")
-  }
-
-  if (!included || included.length === 0) {
-    err.included.push("What is in cluded is required.")
-  }
-  if (!desc || desc.length === 0) {
-    err.desc.push("Description is requried.")
-  }
-  if (!category || category.length === 0) {
-    err.category.push("You must select category.")
-  }
-  if (!price || price.length === 0) {
-    err.price.push("Price is required.")
-  }
-  if (!cookingTime || cookingTime.length === 0) {
-    err.cookingTime.push("Cooking Time is required.")
-  }
-  if (!servings || servings.length === 0) {
-    err.servings.push("Servings is required.")
-  }
-  if (!calories || calories.length === 0) {
-    err.calories.push("Calory is required.")
-  }
-
-  let parsedTopMenu
-  if (!topmenu || topmenu.length === 0) {
-    err.topmenu.push("You must select top meal whether or not.")
-  } else {
-    if (topmenu === "yes") {
-      parsedTopMenu = true
-    } else if (topmenu === "no") {
-      parsedTopMenu = false
-    } else {
-      err.topmenu.push("Invalid top menu selected.")
-    }
-  }
-
-  if (!req.files || !req.files.image) {
-    err.img.push("Please upload image.")
-  }
-
-  const parsedPrice = parseFloat(price)
-  if (isNaN(parsedPrice)) {
-    err.price.push("price is not a number.")
-  }
-
-  const parsedTime = parseFloat(cookingTime)
-  if (isNaN(parsedTime)) {
-    err.cookingTime.push("Cooking time is not a number.")
-  }
-
-  const parsedServing = parseFloat(servings)
-  if (isNaN(parsedServing)) {
-    err.servings.push("Serving is not a number.")
-  }
-
-  const parsedCalory = parseFloat(calories)
-  if (isNaN(parsedCalory)) {
-    err.calories.push("Calory is not a number.")
-  }
-
-  const foundCategory = await mealCategoryModel.findOne({ name: category })
-  if (!foundCategory) {
-    err.category.push("Invalid category name.")
-  }
-
-  if (Object.values(err).every((arr) => arr.length == 0)) {
-    try {
-      await mealkitModel.updateOne(
-        { _id: meal._id },
-        {
-          name: name,
-          included: included,
-          desc: desc.trim(),
-          category,
-          price: parsedPrice,
-          cookingTime: parsedTime,
-          servings: parsedServing,
-          calories: parsedCalory,
-          topmenu: parsedTopMenu,
-        }
-      )
-
-      if (meal.pic) {
-        const imagePath = path.join(__dirname, "public", "uploads", meal.pic)
-        if (fs.existsSync(imagePath)) {
-          fs.unlinkSync(imagePath)
-        }
-      }
-
-      req.files.image.name = `meal_image_${meal._id}${
-        path.parse(req.files.image.name).ext
-      }`
-
-      await req.files.image.mv(`public/uploads/${req.files.image.name}`)
-      await mealkitModel.updateOne(
-        {
-          _id: meal._id,
-        },
-        {
-          pic: req.files.image.name,
-        }
-      )
-    } catch (err) {
-      console.log(err)
-
-      res.render("general/error", {
-        title: "Update Failure",
-        message: `Failed to update meal data of meal ${meal._id}. Please try again.`,
-      })
-      return
-    }
-
-    res.redirect("/user/dashboard")
-    return
-  }
-
-  const categories = await mealCategoryModel.find({})
-  res.render("mealkit/edit", {
-    _id: meal._id,
-    name,
-    included,
-    desc,
-    category: foundCategory ? foundCategory : null,
-    price,
-    cookingTime,
-    servings,
-    calories,
-    topmenu,
-    categories: categories.map((c) => ({
-      _id: c._id,
-      name: c.name,
-      displayName: c.displayName,
-    })),
-    err,
-  })
-})
-
-router.post("/category", async (req, res) => {
-  const { name, displayName } = req.body
-  if (!name || name.length === 0) {
-    res.status(400).send("Name is required.")
-    return
-  }
-
-  const newCategory = new mealCategoryModel({
-    name,
-    displayName: displayName ? displayName : name,
-  })
-  try {
-    await newCategory.save()
-    res.sendStatus(201)
-  } catch (err) {
-    res.status(500).send("Failed to add new meal category.")
-  }
-})
-
-//delete meal
-router.delete("/:id", isAdmin, isLoggedIn, async (req, res) => {
-  try {
-    await mealkitModel.deleteOne({ _id: req.params.id })
-    res.redirect("/user/dashboard")
-  } catch (err) {
-    res.render("general/error", {
-      title: "Delete Failure",
-      message: `Failed to delete meal ${meal._id}. Please try again.`,
-    })
-  }
-})
-
-//delete category
-router.delete("/category/:name", async (req, res) => {
-  const { name } = req.params
-  if (!name || name.length === 0) {
-    res.status(400).send("Name is required.")
-    return
-  }
-
-  try {
-    await mealCategoryModel.deleteOne({ name })
-    res.sendStatus(200)
-  } catch (err) {
-    res.status(500).send(`Failed to delete meal category ${name}.`)
-  }
-})
+router.delete("/:id", asyncHandler(async (req, res) => {
+  await Meal.deleteOne({ _id: req.params.id })
+  await Cart.updateMany({}, { $pull: { meals: { meal: req.params.id } } })
+  res.redirect("/user/dashboard")
+}))
 
 module.exports = router

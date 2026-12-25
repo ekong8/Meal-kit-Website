@@ -20,7 +20,7 @@
                 <input name="firstName" type="text" placeholder="First Name" value="{{firstName}}" />
                 <input name="lastName" type="text" placeholder="Last Name" value="{{lastName}}" />
                 </div>
-                <div class=>
+                <div>
                     {{#each errors.fName}}
                     <div class="login-vdt">{{this}}</div>
                     {{/each}}
@@ -45,7 +45,7 @@
             <div class="input-group">
                 <label for="password">Password</label>
                 <div class="row-col-1">
-                    <input name="password" type="password" placeholder="Password" value="{{password}}" />
+                    <input name="password" type="password" placeholder="Password" />
                     <div>
                         {{#each errors.password}}
                         <div class="login-vdt">{{this}}</div>
@@ -57,8 +57,7 @@
             <div class="input-group">
                 <label for="passwordConfirm">Password Confirm</label>
                 <div class="row-col-1">
-                    <input name="passwordConfirm" type="password" placeholder="Password Confirm"
-                        value="{{passwordConfirm}}" />
+                    <input name="passwordConfirm" type="password" placeholder="Password Confirm" />
                     <div>
                         {{#each errors.passwordConfirm}}
                         <div class="login-vdt">{{this}}</div>
