@@ -147,12 +147,14 @@ test("장바구니에서 수량을 바꿀 수 있고, 잘못된 수량은 거절
   assert.match((await request("GET", "/order/cart")).body, /63\.80/)
 })
 
-test("이전 버전의 예시 상품은 새 그림으로 바뀌고, 직접 올린 사진은 유지된다", async () => {
+test("이전 버전의 예시 상품은 새 사진으로 바뀌고, 직접 올린 사진은 유지된다", async () => {
   await Meal.collection.updateOne({ name: "Bibimbap" }, { $set: { pic: "/img/meals/bibimbap.jpg" }, $unset: { spice: "" } })
+  await Meal.updateOne({ name: "Cold Soba noodles" }, { pic: "/img/meals/cold-soba.svg" })
   await Meal.updateOne({ name: "Army base stew" }, { pic: "/uploads/mine.jpg" })
   await seed()
   const bibimbap = await Meal.findOne({ name: "Bibimbap" })
-  assert.equal(bibimbap.pic, "/img/meals/bibimbap.svg")
+  assert.match(bibimbap.pic, /^https:\/\/images\.unsplash\.com\//)
+  assert.match((await Meal.findOne({ name: "Cold Soba noodles" })).pic, /^https:\/\/images\.unsplash\.com\//)
   assert.equal(bibimbap.spice, 2)
   assert.equal((await Meal.findOne({ name: "Army base stew" })).pic, "/uploads/mine.jpg")
 })

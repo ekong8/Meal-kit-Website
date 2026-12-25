@@ -16,9 +16,9 @@ async function seed() {
     console.log(`Seeded ${meals.length} meals`)
   }
 
-  // 이전 버전에서 만든 예시 상품에는 새 그림과 맵기 정보를 채웁니다.
+  // 이전 버전의 예시 상품은 새 사진으로 바꾸고 맵기 정보를 채웁니다. 관리자가 올린 사진(/uploads)은 건드리지 않습니다.
   for (const { name, pic, spice, included } of meals) {
-    await Meal.updateOne({ name, pic: pic.replace(".svg", ".jpg") }, { $set: { pic, spice, included } })
+    await Meal.updateOne({ name, pic: /^\/img\/meals\// }, { $set: { pic, spice, included } })
   }
 
   // 관리자 계정은 코드에 적지 않고 환경 변수로만 만듭니다.

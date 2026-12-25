@@ -1,19 +1,17 @@
 <article class="meal" data-meal="{{meal.category}}" data-price="{{meal.price}}" data-time="{{meal.cookingTime}}" data-text="{{meal.name}} {{meal.included}}">
-    <div class="meal-pic"><img src="{{meal.pic}}" alt="" width="640" height="480" loading="lazy"></div>
-    <h3><a href="/order/details/{{meal._id}}">{{meal.name}}</a></h3>
-    <p class="facts">
-        <span>{{meal.cookingTime}} min</span>
-        <span>Serves {{meal.servings}}</span>
-        {{> spice spice=meal.spice}}
-    </p>
-    <div class="meal-foot">
+    <div class="photo meal-pic"><img src="{{photo meal.pic 700}}" srcset="{{photoSet meal.pic}}" sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 400px" alt="" width="700" height="525" loading="lazy"></div>
+    <div class="meal-title">
+        <h3><a href="/order/details/{{meal._id}}">{{meal.name}}</a></h3>
         <span class="price">${{money meal.price}}</span>
+    </div>
+    <div class="meal-foot">
+        <p class="facts">
+            <span>{{meal.cookingTime}} min</span>
+            <span>Serves {{meal.servings}}</span>
+            {{> spice spice=meal.spice}}
+        </p>
         {{#if user}}
-        <form action="/order/cart?_method=PUT" method="POST" data-add="{{meal.name}}">
-            <input type="hidden" name="mealId" value="{{meal._id}}">
-            <input type="hidden" name="quantity" value="1">
-            <button class="btn btn-small btn-wide" type="submit" aria-label="Add {{meal.name}} to cart">Add to cart</button>
-        </form>
+        {{> addButton meal=meal}}
         {{/if}}
     </div>
 </article>

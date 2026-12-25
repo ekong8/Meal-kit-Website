@@ -9,7 +9,7 @@
     "servings": 1,
     "calories": 400,
     "topmenu": true,
-    "pic": "/img/meals/squid-mixed-stew.svg",
+    "pic": "https://images.unsplash.com/photo-1671522635775-020f43518663?auto=format&fit=crop&q=75&crop=bottom",
     "spice": 2
   },
   {
@@ -22,7 +22,7 @@
     "servings": 2,
     "calories": 469,
     "topmenu": true,
-    "pic": "/img/meals/seafood-scallion-pancake.svg",
+    "pic": "https://images.unsplash.com/photo-1676874566453-06335e4ae97d?auto=format&fit=crop&q=75&crop=bottom",
     "spice": 0
   },
   {
@@ -35,7 +35,7 @@
     "servings": 1,
     "calories": 476,
     "topmenu": true,
-    "pic": "/img/meals/bibimbap.svg",
+    "pic": "https://images.unsplash.com/photo-1718777791239-c473e9ce7376?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.5&fp-y=0.55",
     "spice": 2
   },
   {
@@ -48,7 +48,7 @@
     "servings": 1,
     "calories": 592,
     "topmenu": true,
-    "pic": "/img/meals/black-bean-noodle.svg",
+    "pic": "https://images.unsplash.com/photo-1626803774007-f92c2c32cbe7?auto=format&fit=crop&q=75&crop=bottom",
     "spice": 0
   },
   {
@@ -61,7 +61,7 @@
     "servings": 1,
     "calories": 609,
     "topmenu": false,
-    "pic": "/img/meals/chewy-pork-belly.svg",
+    "pic": "https://images.unsplash.com/photo-1777598405371-e657109ddd50?auto=format&fit=crop&q=75&crop=center",
     "spice": 2
   },
   {
@@ -74,20 +74,20 @@
     "servings": 2,
     "calories": 561,
     "topmenu": false,
-    "pic": "/img/meals/bulgogi-casserole.svg",
+    "pic": "https://images.unsplash.com/photo-1709433420624-832e2264c346?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.5&fp-y=0.5&fp-z=1.15",
     "spice": 0
   },
   {
     "name": "Bulgogi with Eggplant",
     "included": "Beef, Eggplant, Garlic, Green chili pepper, Carrot, Onion",
     "price": 11.95,
-    "desc": "Unlikely meeting between bulgogi and aggplant brings out a surprisingly complimentary delicious flavors.",
+    "desc": "Unlikely meeting between bulgogi and eggplant brings out a surprisingly complimentary delicious flavors.",
     "cookingTime": 10,
     "category": "classic",
     "servings": 1,
     "calories": 507,
     "topmenu": false,
-    "pic": "/img/meals/bulgogi-eggplant.svg",
+    "pic": "https://images.unsplash.com/photo-1653666351563-6e636c00b38e?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.5&fp-y=0.5&fp-z=1.45",
     "spice": 1
   },
   {
@@ -100,7 +100,7 @@
     "servings": 1,
     "calories": 743,
     "topmenu": false,
-    "pic": "/img/meals/army-base-stew.svg",
+    "pic": "https://images.unsplash.com/photo-1709433420392-ff3396eba541?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.5&fp-y=0.62",
     "spice": 2
   },
   {
@@ -113,7 +113,7 @@
     "servings": 1,
     "calories": 751,
     "topmenu": false,
-    "pic": "/img/meals/cold-soba.svg",
+    "pic": "https://images.unsplash.com/photo-1571478601279-7268c1f57439?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.55&fp-y=0.45&fp-z=1.15",
     "spice": 0
   },
   {
@@ -126,7 +126,7 @@
     "servings": 1,
     "calories": 649,
     "topmenu": false,
-    "pic": "/img/meals/pork-chive.svg",
+    "pic": "https://images.unsplash.com/photo-1683225757624-86943fb48966?auto=format&fit=crop&q=75&crop=focalpoint&fp-x=0.5&fp-y=0.55",
     "spice": 0
   }
 ]

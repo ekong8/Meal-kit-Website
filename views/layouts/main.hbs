@@ -7,14 +7,13 @@
     <title>{{#if title}}{{title}} · {{/if}}K-Food</title>
     <meta name="description" content="Korean meal kits with every ingredient measured. A portfolio project by Eunbi Kong.">
     <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/style.css">
     <script src="/js/app.js" defer></script>
 </head>
 
-<body>
+<body{{#if isHome}} class="home"{{/if}}>
     {{> navbar}}
     <main>
         {{{body}}}

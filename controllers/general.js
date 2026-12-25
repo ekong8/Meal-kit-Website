@@ -7,10 +7,16 @@ const router = express.Router()
 
 router.get("/", asyncHandler(async (req, res) => {
   const meals = await Meal.find().lean()
+  const best = meals.filter((meal) => meal.topmenu).slice(0, 4)
+  const quick = meals.filter((meal) => !best.includes(meal)).sort((a, b) => a.cookingTime - b.cookingTime).slice(0, 3)
   res.render("general/home", {
-    meals: meals.filter((meal) => meal.topmenu).slice(0, 4),
+    isHome: true,
+    best,
+    quick,
+    quickLimit: Math.max(...quick.map((meal) => meal.cookingTime)),
     mealCount: meals.length,
     fastest: Math.min(...meals.map((meal) => meal.cookingTime)),
+    cheapest: Math.min(...meals.map((meal) => meal.price)),
   })
 }))
 

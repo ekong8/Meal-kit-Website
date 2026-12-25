@@ -3,6 +3,13 @@
   const $ = (selector, root = document) => root.querySelector(selector)
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
 
+  // ---------- 사진을 못 불러왔을 때 깨진 아이콘 대신 바탕색만 표시 ----------
+  $$("img").forEach((img) => {
+    const hide = () => img.classList.add("is-broken")
+    if (img.complete && !img.naturalWidth && img.loading !== "lazy") hide()
+    img.addEventListener("error", hide)
+  })
+
   // ---------- 알림 ----------
   const toast = $("[data-toast]")
   let toastTimer

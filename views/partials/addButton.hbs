@@ -1,0 +1,5 @@
+<form class="add" action="/order/cart?_method=PUT" method="POST" data-add="{{meal.name}}">
+    <input type="hidden" name="mealId" value="{{meal._id}}">
+    <input type="hidden" name="quantity" value="1">
+    <button class="btn btn-small" type="submit" aria-label="Add {{meal.name}} to cart">Add to cart</button>
+</form>

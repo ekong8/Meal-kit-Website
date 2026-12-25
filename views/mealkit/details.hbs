@@ -1,7 +1,7 @@
 <div class="wrap page">
     <div class="detail">
-        <img src="{{meal.pic}}" alt="Illustration of {{meal.name}}" width="640" height="480">
-        <div>
+        <div class="photo detail-photo"><img src="{{photo meal.pic 1100}}" srcset="{{photoSet meal.pic}}" sizes="(max-width: 860px) 100vw, 640px" alt="{{meal.name}}" width="1100" height="825" fetchpriority="high"></div>
+        <div class="detail-copy">
             <h1>{{meal.name}}</h1>
             <p class="lead">{{meal.desc}}</p>
             <dl class="spec">
@@ -9,7 +9,7 @@
                 <div><dt>Servings</dt><dd>{{meal.servings}}</dd></div>
                 <div><dt>Per serving</dt><dd>{{meal.calories}} kcal</dd></div>
             </dl>
-            <h3 style="margin-top: 20px;">In the box</h3>
+            <h3>In the box</h3>
             <ul class="ingredients">
                 {{#each ingredients}}<li>{{this}}</li>{{/each}}
             </ul>
@@ -33,7 +33,7 @@
         </div>
     </div>
     {{#if related}}
-    <section style="margin-top: 80px;">
+    <section class="related">
         <h2>You might also like</h2>
         <div class="meal-grid">
             {{#each related}}

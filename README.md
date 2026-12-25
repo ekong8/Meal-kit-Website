@@ -53,7 +53,9 @@
 - 화면 크기에 맞춰 배치가 바뀌어 PC와 휴대폰에서 모두 쓸 수 있습니다.
 - 메뉴에서 상품을 담으면 페이지를 옮기지 않고 장바구니 수량만 갱신합니다.
 - JavaScript가 꺼져 있어도 가입, 담기, 주문이 모두 동작합니다. 편의 기능만 `public/js/app.js`로 더했습니다.
-- 음식 그림은 이 프로젝트를 위해 SVG로 만들었습니다.
+- 사진은 화면 크기에 맞는 크기로 나눠 불러오고, 불러오지 못하면 깨진 아이콘 대신 바탕색을 보여 줍니다.
+- 음식 사진은 [Unsplash](https://unsplash.com/license) 무료 사진이며, 사이트 하단에 촬영자를 표시했습니다. 예시 사진이라 실제 재료와 조금 다를 수 있습니다.
+- 글꼴은 Bricolage Grotesque와 Figtree입니다. (SIL Open Font License, `public/fonts`)
 
 ## 폴더 구조
 
@@ -65,7 +67,7 @@ services/       장바구니와 주문 규칙 (cart, checkout, money)
 models/         MongoDB 스키마
 middleware/     로그인·관리자 확인
 views/          Handlebars 화면
-public/         CSS, JavaScript, 그림
+public/         CSS, JavaScript, 글꼴
 lib/mailer.js   메일 발송
 scripts/seed.js 예시 상품과 관리자 계정 생성
 test/           자동 테스트

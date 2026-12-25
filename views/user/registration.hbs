@@ -1,7 +1,8 @@
-<div class="wrap page">
+<div class="auth">
+    <div class="auth-photo photo" aria-hidden="true"><img src="https://images.unsplash.com/photo-1661366394743-fe30fe478ef7?auto=format&fit=crop&q=75&w=1200&h=1500" alt=""></div>
     <div class="form-page">
         <h1>Create an account</h1>
-        <p class="muted" style="margin-top: 12px;">This is a demo site, so please use a password you do not use anywhere else.</p>
+        <p class="muted">This is a demo site, so please use a password you do not use anywhere else.</p>
         <form class="form" action="/user/registration" method="POST">
             {{#each errors.other}}<p class="error alert" role="alert">{{this}}</p>{{/each}}
             <div class="form-two">

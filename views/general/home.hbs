@@ -1,38 +1,42 @@
 <section class="hero">
-    <div class="wrap">
-        <div class="hero-copy">
-            <h1>Korean dinner, already measured.</h1>
-            <p>Every ingredient for one dish, portioned and ready.{{#if mealCount}} The quickest kit is on the table in {{fastest}} minutes.{{/if}}</p>
-            <div class="hero-actions">
-                <a class="btn" href="/menu">See the menu</a>
-                {{#unless user}}<a class="btn btn-line" href="/user/registration">Sign up to order</a>{{/unless}}
-            </div>
+    <div class="hero-photo"><img src="https://images.unsplash.com/photo-1718777791262-c66d11baaa3b?auto=format&fit=crop&q=80&w=1400" srcset="https://images.unsplash.com/photo-1718777791262-c66d11baaa3b?auto=format&fit=crop&q=75&w=800 800w, https://images.unsplash.com/photo-1718777791262-c66d11baaa3b?auto=format&fit=crop&q=80&w=1400 1400w" sizes="(max-width: 860px) 100vw, 64vw" alt="Bibimbap with a fried egg, steaming in a black bowl" width="1400" height="1750" fetchpriority="high"></div>
+    <div class="wrap hero-copy">
+        <h1>Korean dinner, already measured.</h1>
+        <p>Every ingredient for one dish, portioned and ready for your pan.</p>
+        <div class="actions">
+            <a class="btn btn-yolk" href="/menu">See the menu</a>
+            {{#unless user}}<a class="btn btn-ghost" href="/user/registration">Sign up to order</a>{{/unless}}
         </div>
-        <div class="hero-table" aria-hidden="true">
-            <img class="hero-stew" src="/img/hero-stew.svg" alt="">
-            <img class="hero-soba" src="/img/hero-soba.svg" alt="">
-            <img class="hero-main" src="/img/hero-bibimbap.svg" alt="">
-        </div>
+        {{#if mealCount}}
+        <dl class="hero-facts">
+            <div><dt>Meals on the menu</dt><dd>{{mealCount}}</dd></div>
+            <div><dt>Quickest to cook</dt><dd>{{fastest}} min</dd></div>
+            <div><dt>Starting price</dt><dd>${{money cheapest}}</dd></div>
+        </dl>
+        {{/if}}
     </div>
 </section>
 
+{{#if best}}
 <section class="section">
     <div class="wrap">
         <div class="section-head">
             <h2>Best sellers</h2>
-            <a href="/menu">All {{mealCount}} meals</a>
+            <a class="link" href="/menu">All {{mealCount}} meals</a>
         </div>
-        <div class="meal-grid">
-            {{#each meals}}
-            {{> mealCard meal=this user=../user}}
+        <div class="tiles">
+            {{#each best}}
+            {{> mealTile meal=this user=../user}}
             {{/each}}
         </div>
     </div>
 </section>
+{{/if}}
 
-<section class="section section-tint" id="how">
-    <div class="wrap">
-        <h2>How it works</h2>
+<section class="how" id="how">
+    <div class="photo how-photo"><img src="https://images.unsplash.com/photo-1661366394743-fe30fe478ef7?auto=format&fit=crop&q=75&w=1400&h=1100" alt="A dark wooden table covered with Korean dishes and small plates of kimchi" width="1400" height="1100" loading="lazy"></div>
+    <div class="how-copy">
+        <h2>From menu to table</h2>
         <ol class="steps">
             <li>
                 <h3>Pick your meals</h3>
@@ -47,5 +51,28 @@
                 <p>You get an order number, and the receipt stays in My orders.</p>
             </li>
         </ol>
+    </div>
+</section>
+
+{{#if quick}}
+<section class="section">
+    <div class="wrap">
+        <div class="section-head">
+            <h2>Ready in {{quickLimit}} minutes or less</h2>
+        </div>
+        <div class="meal-grid">
+            {{#each quick}}
+            {{> mealCard meal=this user=../user}}
+            {{/each}}
+        </div>
+    </div>
+</section>
+{{/if}}
+
+<section class="closing">
+    <img src="https://images.unsplash.com/photo-1709433420624-832e2264c346?auto=format&fit=crop&q=75&w=1800&h=900" alt="" width="1800" height="900" loading="lazy">
+    <div class="wrap">
+        <h2>What are you cooking tonight?</h2>
+        <a class="btn btn-yolk" href="/menu">See all {{mealCount}} meals</a>
     </div>
 </section>

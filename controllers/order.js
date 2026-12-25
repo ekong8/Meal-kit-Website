@@ -17,7 +17,7 @@ const showOrderError = (res, err) =>
 router.get("/details/:id", asyncHandler(async (req, res, next) => {
   const meal = await Meal.findById(req.params.id).lean()
   if (!meal) return next()
-  const related = await Meal.find({ category: meal.category, _id: { $ne: meal._id } }).limit(4).lean()
+  const related = await Meal.find({ category: meal.category, _id: { $ne: meal._id } }).limit(3).lean()
   res.render("mealkit/details", {
     title: meal.name,
     meal,
