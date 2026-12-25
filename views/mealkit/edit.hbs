@@ -8,5 +8,8 @@
                 <a class="btn btn-line" href="/user/dashboard">Cancel</a>
             </div>
         </form>
+        <form class="danger" method="POST" action="/mealkit/{{meal._id}}?_method=DELETE" data-confirm="Delete {{meal.name}}?">
+            <button class="btn-text" type="submit">Delete this meal</button>
+        </form>
     </div>
 </div>

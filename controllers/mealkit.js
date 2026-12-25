@@ -12,7 +12,7 @@ const router = express.Router()
 // 이 파일의 모든 기능은 관리자만 쓸 수 있습니다.
 router.use(isAdmin)
 
-const IMAGE_TYPES = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }
+const IMAGE_TYPES = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif" }
 
 async function validateMeal(body, image, { imageRequired }) {
   const err = {}
@@ -44,7 +44,7 @@ async function validateMeal(body, image, { imageRequired }) {
   if (!["yes", "no"].includes(body.topmenu)) err.topmenu = ["Please select yes or no."]
   if (!(await Category.exists({ name: String(body.category) }))) err.category = ["Please select a category."]
   if (imageRequired && !image) err.image = ["Please upload an image."]
-  if (image && !IMAGE_TYPES[image.mimetype]) err.image = ["Only JPG, PNG and WEBP images are allowed."]
+  if (image && !IMAGE_TYPES[image.mimetype]) err.image = ["Only JPG, PNG, WEBP and GIF images are allowed."]
 
   return { values, err, valid: Object.keys(err).length === 0 }
 }

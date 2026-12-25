@@ -147,6 +147,40 @@ test("장바구니에서 수량을 바꿀 수 있고, 잘못된 수량은 거절
   assert.match((await request("GET", "/order/cart")).body, /63\.80/)
 })
 
+test("가입하면 환영 화면으로 가고, 로그인하면 대시보드로 간다", async () => {
+  const { request, username } = await createMember()
+  assert.match((await request("GET", "/user/welcome")).body, /Welcome, Test/)
+  assert.match((await request("GET", "/user/dashboard/user")).body, /Welcome, Test Member/)
+  await request("POST", "/user/logout")
+  assert.equal((await request("GET", "/order/cart")).location, "/user/login")
+  assert.equal((await request("POST", "/user/login", { username, password: "password123" })).location, "/user/dashboard")
+})
+
+test("메뉴는 카테고리별로 묶이고, 카테고리가 없어진 상품도 보인다", async () => {
+  await Meal.updateOne({ name: "Cold Soba noodles" }, { category: "deleted-category" })
+  const { body } = await createClient()("GET", "/menu")
+  assert.match(body, /<h2>Classic<\/h2>[\s\S]*<h2>Easy prep<\/h2>[\s\S]*<h2>Other<\/h2>[\s\S]*Cold Soba noodles/)
+  assert.match(body, /Shrimp, Squid, Scallion/) // 카드에 재료 표시
+  await Meal.updateOne({ name: "Cold Soba noodles" }, { category: "easy-prep" })
+})
+
+test("베스트셀러로 지정한 상품은 몇 개든 메인에 모두 나온다", async () => {
+  await Meal.updateMany({}, { topmenu: true })
+  const { body } = await createClient()("GET", "/")
+  assert.equal(body.match(/class="tile photo"/g).length, await Meal.countDocuments())
+})
+
+test("영수증 메일에 상품 사진, 가격, 수량, 합계가 들어간다", async (t) => {
+  const sent = []
+  t.mock.method(mailer, "send", async (message) => void sent.push(message))
+  const { request } = await createMember()
+  await addToCart(request, stew, "2")
+  await request("POST", "/order/cart/checkout")
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  assert.match(sent[0].html, /Hello, Test Member/)
+  assert.match(sent[1].html, /<img src="https:\/\/images[\s\S]*Quantity: 2[\s\S]*31\.90/)
+})
+
 test("이전 버전의 예시 상품은 새 사진으로 바뀌고, 직접 올린 사진은 유지된다", async () => {
   await Meal.collection.updateOne({ name: "Bibimbap" }, { $set: { pic: "/img/meals/bibimbap.jpg" }, $unset: { spice: "" } })
   await Meal.updateOne({ name: "Cold Soba noodles" }, { pic: "/img/meals/cold-soba.svg" })

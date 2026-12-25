@@ -82,8 +82,11 @@
   const tools = $("[data-tools]")
   if (tools) {
     tools.hidden = false
-    const grid = $("[data-meals]")
-    const meals = $$("[data-meal]", grid)
+    const groups = $$("[data-group]").map((section) => ({
+      section,
+      grid: $("[data-meals]", section),
+      meals: $$("[data-meal]", section),
+    }))
     const chips = $$("[data-category]", tools)
     const search = $("input", tools)
     const sort = $("select", tools)
@@ -98,12 +101,16 @@
       const category = chips.find((chip) => chip.ariaPressed === "true").dataset.category
       const word = search.value.trim().toLowerCase()
       let count = 0
-      meals.forEach((meal) => {
-        const visible = (!category || meal.dataset.meal === category) && meal.dataset.text.toLowerCase().includes(word)
-        meal.hidden = !visible
-        if (visible) count++
+      groups.forEach(({ section, grid, meals }) => {
+        let shown = 0
+        meals.forEach((meal) => {
+          meal.hidden = !meal.dataset.text.toLowerCase().includes(word)
+          if (!meal.hidden) shown++
+        })
+        section.hidden = shown === 0 || Boolean(category && section.dataset.group !== category)
+        if (!section.hidden) count += shown
+        grid.append(...[...meals].sort(sorters[sort.value]))
       })
-      grid.append(...[...meals].sort(sorters[sort.value]))
       $("[data-result]").textContent = `${count} ${count === 1 ? "meal" : "meals"}`
       $("[data-no-result]").hidden = count > 0
     }

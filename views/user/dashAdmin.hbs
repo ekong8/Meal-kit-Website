@@ -1,18 +1,22 @@
 <div class="wrap page">
     <div class="page-head section-head">
-        <h1>Manage meals</h1>
+        <div>
+            <h1>Manage meals</h1>
+            <p class="muted">Welcome, {{user.firstName}} {{user.lastName}}</p>
+        </div>
         <a class="btn" href="/mealkit/create">Add a meal</a>
     </div>
     <div class="table-scroll">
         <table>
             <thead>
-                <tr><th></th><th>Meal</th><th>Category</th><th>Price</th><th>Best seller</th><th></th></tr>
+                <tr><th></th><th>Meal</th><th>Ingredients</th><th>Category</th><th>Price</th><th>Best seller</th><th></th></tr>
             </thead>
             <tbody>
                 {{#each meals}}
                 <tr>
                     <td><img src="{{photo pic 160}}" alt="" width="160" height="120"></td>
                     <td><b>{{name}}</b></td>
+                    <td class="cell-wrap">{{included}}</td>
                     <td>{{categoryName}}</td>
                     <td class="num">${{money price}}</td>
                     <td>{{#if topmenu}}Yes{{else}}No{{/if}}</td>
@@ -26,7 +30,7 @@
                     </td>
                 </tr>
                 {{else}}
-                <tr><td colspan="6">No meals yet. Add the first one.</td></tr>
+                <tr><td colspan="7">No meals yet. Add the first one.</td></tr>
                 {{/each}}
             </tbody>
         </table>

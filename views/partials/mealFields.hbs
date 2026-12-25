@@ -62,8 +62,9 @@
     </div>
     <div class="field">
         <label for="image">Picture</label>
-        <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" {{#unless meal.pic}}required{{/unless}}>
-        <span class="hint">JPG, PNG or WEBP, up to 2 MB{{#if meal.pic}}. Leave empty to keep the current one.{{/if}}</span>
+        {{#if meal.pic}}<img class="current-pic" src="{{photo meal.pic 700}}" alt="Current picture" width="700" height="525">{{/if}}
+        <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" {{#unless meal.pic}}required{{/unless}}>
+        <span class="hint">JPG, PNG, WEBP or GIF, up to 2 MB{{#if meal.pic}}. Leave empty to keep the current one.{{/if}}</span>
         {{> errors list=err.image}}
     </div>
     </div>

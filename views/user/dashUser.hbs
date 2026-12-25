@@ -1,9 +1,12 @@
 <div class="wrap page">
     <div class="page-head">
-        <h1>My orders</h1>
-        <p class="muted">{{user.firstName}} {{user.lastName}} · {{user.username}}</p>
+        <h1>Welcome, {{user.firstName}} {{user.lastName}}</h1>
     </div>
     {{#if orders}}
+    <div class="section-head">
+        <h2>My orders</h2>
+        <a class="link" href="/menu">Order again</a>
+    </div>
     {{#each orders}}
     <article class="order">
         <h3 class="num"><a href="/order/complete/{{orderNumber}}">{{orderNumber}}</a></h3>

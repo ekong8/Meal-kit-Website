@@ -65,7 +65,8 @@
         <hr>
         <div class="mail-text">
             {{#each details}}
-            <p>{{name}}: ${{money price}} x {{quantity}}</p>
+            {{#if pic}}<img src="{{photo pic 600}}" width="300" height="200" alt="{{name}}" style="object-fit: cover;">{{/if}}
+            <p>{{name}}<br>Price: ${{money price}}<br>Quantity: {{quantity}}</p>
             {{/each}}
             <p><b>Total: ${{money totalPrice}}</b></p>
         </div>

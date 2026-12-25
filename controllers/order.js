@@ -81,7 +81,13 @@ router.post("/cart/checkout", isLoggedIn, asyncHandler(async (req, res) => {
 
 async function sendReceipt(user, order) {
   try {
-    const html = await viewEngine.render("views/templates/orderReceipt.hbs", { ...order, user })
+    const meals = await Meal.find({ _id: { $in: order.details.map((item) => item.meal) } }).lean()
+    const picOf = new Map(meals.map((meal) => [String(meal._id), meal.pic]))
+    const details = order.details.map((item) => {
+      const pic = picOf.get(String(item.meal))
+      return { ...item, pic: pic && new URL(pic, mailer.siteUrl()).href }
+    })
+    const html = await viewEngine.render("views/templates/orderReceipt.hbs", { ...order, details, user })
     await mailer.sendQuietly({ to: user.username, subject: "K-Food Order Receipt", html })
   } catch (err) {
     console.error("Failed to create the receipt:", err.message)
@@ -95,7 +101,7 @@ router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, n
     userId: req.session.user._id,
   }).lean()
   if (!order) return next()
-  res.render("mealkit/confirm", { title: "Order placed", order })
+  res.render("mealkit/confirm", { title: "Order placed", order, mailEnabled: mailer.isEnabled() })
 }))
 
 module.exports = router

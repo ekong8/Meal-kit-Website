@@ -5,6 +5,7 @@ const Meal = require("../models/meal")
 const Category = require("../models/mealCategory")
 const Order = require("../models/order")
 const mailer = require("../lib/mailer")
+const viewEngine = require("../renderer")
 const asyncHandler = require("../middleware/asyncHandler")
 const { isLoggedIn, isLoggedOut, isAdmin } = require("../middleware/user")
 
@@ -54,9 +55,12 @@ router.post("/registration", isLoggedOut, asyncHandler(async (req, res) => {
       mailer.sendQuietly({
         to: user.username,
         subject: "Welcome to K-Food!",
-        html: `<h1>Thanks for joining K-Food!</h1><p>Your username is ${user.username.replace(/[<>&"]/g, "")}.</p>`,
+        html: await viewEngine.render("views/templates/welcomeMail.hbs", {
+          user: user.toObject(),
+          siteUrl: mailer.siteUrl(),
+        }),
       })
-      return res.redirect("/menu")
+      return res.redirect("/user/welcome")
     } catch (err) {
       // 11000은 고유 인덱스 중복 오류입니다. 동시에 가입해도 DB가 막아 줍니다.
       if (err.code !== 11000) throw err
@@ -66,6 +70,8 @@ router.post("/registration", isLoggedOut, asyncHandler(async (req, res) => {
 
   res.status(400).render("user/registration", { firstName, lastName, username, errors })
 }))
+
+router.get("/welcome", isLoggedIn, (req, res) => res.render("general/welcome", { title: "Welcome" }))
 
 router.get("/login", isLoggedOut, (req, res) => res.render("user/login", { title: "Log in" }))
 
@@ -81,7 +87,7 @@ router.post("/login", isLoggedOut, asyncHandler(async (req, res) => {
   }
 
   await logIn(req, user)
-  res.redirect(user.isClerk ? "/user/dashboard" : "/menu")
+  res.redirect("/user/dashboard")
 }))
 
 router.post("/logout", isLoggedIn, (req, res, next) => {

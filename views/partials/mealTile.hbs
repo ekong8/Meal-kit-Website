@@ -1,8 +1,9 @@
 <article class="tile photo">
-    <img src="{{photo meal.pic 1100}}" srcset="{{photoSet meal.pic}}" sizes="(max-width: 860px) 100vw, 640px" alt="" width="1100" height="825" loading="lazy">
+    <div class="tile-pic"><img src="{{photo meal.pic 1100}}" srcset="{{photoSet meal.pic}}" sizes="(max-width: 860px) 100vw, 640px" alt="" width="1100" height="825" loading="lazy"></div>
     <div class="tile-copy">
         <div>
             <h3><a href="/order/details/{{meal._id}}">{{meal.name}}</a></h3>
+            <p class="included">{{meal.included}}</p>
             <p class="facts">
                 <span>${{money meal.price}}</span>
                 <span>{{meal.cookingTime}} min</span>

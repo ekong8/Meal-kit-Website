@@ -1,12 +1,15 @@
-<div class="wrap page">
-    <div class="page-head">
+<div class="menu-head">
+    <img src="https://images.unsplash.com/photo-1709433420392-ff3396eba541?auto=format&fit=crop&q=75&w=1300&h=900&crop=focalpoint&fp-x=0.5&fp-y=0.5" alt="" width="1300" height="900">
+    <div class="wrap">
         <h1>Menu</h1>
-        <p class="muted" data-result aria-live="polite">{{meals.length}} meals</p>
+        <p data-result aria-live="polite">{{mealCount}} meals</p>
     </div>
-    <div class="tools" data-tools hidden>
+</div>
+<div class="tools-bar" data-tools hidden>
+    <div class="wrap tools">
         <div class="chips" role="group" aria-label="Meal style">
             <button class="chip" type="button" data-category="" aria-pressed="true">All</button>
-            {{#each categories}}
+            {{#each groups}}
             <button class="chip" type="button" data-category="{{name}}" aria-pressed="false">{{displayName}}</button>
             {{/each}}
         </div>
@@ -22,11 +25,18 @@
             </select>
         </div>
     </div>
-    <div class="meal-grid" data-meals>
-        {{#each meals}}
-        {{> mealCard meal=this user=../user}}
-        {{/each}}
-    </div>
+</div>
+<div class="wrap menu-body">
+    {{#each groups}}
+    <section class="menu-group" data-group="{{name}}">
+        <h2>{{displayName}}</h2>
+        <div class="meal-grid" data-meals>
+            {{#each meals}}
+            {{> mealCard meal=this user=../../user}}
+            {{/each}}
+        </div>
+    </section>
+    {{/each}}
     <div class="empty" data-no-result hidden>
         <h2>No meals match</h2>
         <p>Try another ingredient or choose All.</p>
