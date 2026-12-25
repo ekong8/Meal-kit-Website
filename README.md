@@ -3,7 +3,7 @@
 회원이 밀키트를 장바구니에 담아 주문하고, 관리자가 상품을 관리하는 쇼핑몰입니다.
 주문 금액과 주문 건수가 정확하게 처리되는 데 중점을 뒀습니다.
 
-- **데모:** (배포 후 주소를 넣어 주세요)
+- **데모:** https://k-food-mealkit.onrender.com/
 - **개발:** 2020.10 ~ 2021.02 (Seneca College 과제에서 시작한 1인 프로젝트), 2026.12 개선
 - **기술:** Node.js, Express, MongoDB(Mongoose), Handlebars
 
