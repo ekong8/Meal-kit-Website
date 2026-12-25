@@ -7,6 +7,7 @@ const User = require("../models/User")
 const mailer = require("../lib/mailer")
 const { checkout } = require("../services/checkout")
 const { getCartView } = require("../services/cart")
+const { seed } = require("../scripts/seed")
 
 let stew, pancake
 before(async () => {
@@ -118,4 +119,40 @@ test("다른 회원의 주문은 볼 수 없다", async () => {
 test("로그인하지 않으면 주문 기능을 쓸 수 없다", async () => {
   const guest = createClient()
   assert.equal((await guest("POST", "/order/cart/checkout")).location, "/user/login")
+})
+
+test("화면을 옮기지 않고 담으면 JSON으로 장바구니 수량을 돌려준다", async () => {
+  const { request } = await createMember()
+  const json = { accept: "application/json" }
+  const form = { mealId: String(stew._id), quantity: "3" }
+
+  const added = await request("POST", "/order/cart?_method=PUT", form, json)
+  assert.equal(added.status, 200)
+  assert.deepEqual(JSON.parse(added.body), { cartCount: 3 })
+
+  const rejected = await request("POST", "/order/cart?_method=PUT", { ...form, quantity: "-1" }, json)
+  assert.equal(rejected.status, 400)
+  assert.match(JSON.parse(rejected.body).message, /whole number/)
+  assert.match((await request("GET", "/menu")).body, /data-cart-count>3</)
+})
+
+test("장바구니에서 수량을 바꿀 수 있고, 잘못된 수량은 거절한다", async () => {
+  const { request } = await createMember()
+  await addToCart(request, stew, "1")
+  const url = `/order/cart/meal/${stew._id}?_method=PUT`
+
+  assert.equal((await request("POST", url, { quantity: "4" })).status, 302)
+  assert.match((await request("GET", "/order/cart")).body, /63\.80/)
+  assert.equal((await request("POST", url, { quantity: "-4" })).status, 400)
+  assert.match((await request("GET", "/order/cart")).body, /63\.80/)
+})
+
+test("이전 버전의 예시 상품은 새 그림으로 바뀌고, 직접 올린 사진은 유지된다", async () => {
+  await Meal.collection.updateOne({ name: "Bibimbap" }, { $set: { pic: "/img/meals/bibimbap.jpg" }, $unset: { spice: "" } })
+  await Meal.updateOne({ name: "Army base stew" }, { pic: "/uploads/mine.jpg" })
+  await seed()
+  const bibimbap = await Meal.findOne({ name: "Bibimbap" })
+  assert.equal(bibimbap.pic, "/img/meals/bibimbap.svg")
+  assert.equal(bibimbap.spice, 2)
+  assert.equal((await Meal.findOne({ name: "Army base stew" })).pic, "/uploads/mine.jpg")
 })

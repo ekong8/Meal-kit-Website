@@ -1,12 +1,29 @@
-{{> header}}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{#if title}}{{title}} · {{/if}}K-Food</title>
+    <meta name="description" content="Korean meal kits with every ingredient measured. A portfolio project by Eunbi Kong.">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+</head>
 
 <body>
     {{> navbar}}
-    {{#if showHero}}{{> hero}}{{/if}}
-    <div class="container{{#unless showHero}} page{{/unless}}">
+    <main>
         {{{body}}}
-    </div>
+    </main>
     {{> footer}}
+    <div class="toast" data-toast role="status" hidden>
+        <span data-toast-text></span>
+        <a href="/order/cart">View cart</a>
+    </div>
 </body>
 
 </html>

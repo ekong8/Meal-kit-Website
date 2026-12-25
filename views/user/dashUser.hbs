@@ -1,28 +1,21 @@
-<link rel="stylesheet" href="/css/dashboard.css">
-<div id="dash" class="dashboard">
-    <h2>{{user.firstName}} {{user.lastName}}'s orders</h2> <br>
+<div class="wrap page">
+    <div class="page-head">
+        <h1>My orders</h1>
+        <p class="muted">{{user.firstName}} {{user.lastName}} · {{user.username}}</p>
+    </div>
     {{#if orders}}
-    <table>
-        <thead>
-            <tr>
-                <th>Order number</th>
-                <th>Date</th>
-                <th>Meals</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{#each orders}}
-            <tr>
-                <td><a href="/order/complete/{{orderNumber}}">{{orderNumber}}</a></td>
-                <td>{{date createdAt}}</td>
-                <td>{{#each details}}{{name}} x {{quantity}}{{#unless @last}}, {{/unless}}{{/each}}</td>
-                <td>${{money totalPrice}}</td>
-            </tr>
-            {{/each}}
-        </tbody>
-    </table>
+    {{#each orders}}
+    <article class="order">
+        <h3 class="num"><a href="/order/complete/{{orderNumber}}">{{orderNumber}}</a></h3>
+        <span class="price">${{money totalPrice}}</span>
+        <p class="muted">{{date createdAt}} · {{#each details}}{{name}} × {{quantity}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    </article>
+    {{/each}}
     {{else}}
-    <p>You have no orders yet. <a href="/menu">See the menu</a></p>
+    <div class="empty">
+        <h2>No orders yet</h2>
+        <p>Your receipts will be listed here.</p>
+        <a class="btn" href="/menu">See the menu</a>
+    </div>
     {{/if}}
 </div>

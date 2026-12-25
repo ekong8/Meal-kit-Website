@@ -1,28 +1,49 @@
-<link rel="stylesheet" href="/css/order.css">
-<div id="cart" class="details">
-    <div class="details-form">
-        <h2>{{user.firstName}} {{user.lastName}}'s cart</h2><br>
-        <hr>
-        {{#each items}}
-        <p>{{name}}</p><br>
-        <img src="{{pic}}" alt="{{name}}" width="300" height="200" />
-        <p>${{money price}} x {{quantity}} = ${{money subtotal}}</p> <br>
-        <form method="POST" action="/order/cart/meal/{{_id}}?_method=DELETE" style="display: inline-block;">
-            <button type="submit" style="margin-bottom:10px;">Delete</button>
-        </form>
-        <hr>
-        <br>
-        {{else}}
-        <br>
-        <p>Your cart is empty. <a href="/menu">See the menu</a></p>
-        {{/each}}
-        {{#if items}}
-        <p>Order total: <b>${{money totalPrice}}</b></p>
-        <br>
-        <form method="POST" action="/order/cart/checkout" style="display: inline-block"
-            onsubmit="this.querySelector('input').disabled = true">
-            <input type="submit" class="btn-primary" value="Place order" />
-        </form>
-        {{/if}}
+<div class="wrap page">
+    <div class="page-head">
+        <h1>Your cart</h1>
     </div>
+    {{#if items}}
+    <div class="cart">
+        <ul class="cart-list">
+            {{#each items}}
+            <li class="cart-item">
+                <img src="{{pic}}" alt="" width="640" height="480">
+                <div>
+                    <h3><a href="/order/details/{{_id}}">{{name}}</a></h3>
+                    <p class="muted num">${{money price}} each</p>
+                    <div class="cart-controls">
+                        <form method="POST" action="/order/cart/meal/{{_id}}?_method=PUT" data-autosubmit>
+                            <div class="stepper" data-stepper>
+                                <button type="button" data-step="-1" aria-label="Decrease {{name}}" hidden>−</button>
+                                <input type="number" name="quantity" value="{{quantity}}" min="1" max="{{../maxQuantity}}" step="1" aria-label="Quantity of {{name}}" required>
+                                <button type="button" data-step="1" aria-label="Increase {{name}}" hidden>+</button>
+                            </div>
+                            <button class="btn btn-line btn-small" type="submit">Update</button>
+                        </form>
+                        <form method="POST" action="/order/cart/meal/{{_id}}?_method=DELETE">
+                            <button class="btn-text" type="submit" aria-label="Remove {{name}}">Remove</button>
+                        </form>
+                    </div>
+                </div>
+                <span class="price">${{money subtotal}}</span>
+            </li>
+            {{/each}}
+        </ul>
+        <aside class="panel summary">
+            <h2>Summary</h2>
+            <div class="row" style="margin-top: 12px;"><span>Items</span><span class="num">{{cartCount}}</span></div>
+            <div class="row row-total"><span>Order total</span><span class="num">${{money totalPrice}}</span></div>
+            <form method="POST" action="/order/cart/checkout" data-once>
+                <button class="btn btn-wide" type="submit">Place order</button>
+            </form>
+            <p class="muted">This is a demo. You will not be charged.</p>
+        </aside>
+    </div>
+    {{else}}
+    <div class="empty">
+        <h2>Your cart is empty</h2>
+        <p>Add a meal and it will show up here.</p>
+        <a class="btn" href="/menu">See the menu</a>
+    </div>
+    {{/if}}
 </div>

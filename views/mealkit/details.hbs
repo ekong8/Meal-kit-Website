@@ -1,27 +1,45 @@
-<link rel="stylesheet" href="/css/order.css">
-<div id="details" class="details">
-    <form class="details-form" action="/order/cart?_method=PUT" method="post">
-        <h2>{{meal.name}}</h2>
-        <br>
-        <hr>
-        <br>
-        <figure>
-            <img src="{{meal.pic}}" alt="{{meal.name}}" width="500" height="300">
-            <p>{{meal.desc}}</p>
-            <p>Price: ${{money meal.price}}</p>
-            <p>Cooking time: {{meal.cookingTime}} min</p>
-            <p>Servings: {{meal.servings}}</p>
-            <p>Calories per serving: {{meal.calories}} kcal</p>
-        </figure>
-        <br>
-        {{#if user}}
-        <label for="quantity">Quantity</label>
-        <input type="number" value="1" step="1" min="1" max="{{maxQuantity}}" name="quantity" id="quantity" required> <br>
-        <input type="hidden" name="mealId" value="{{meal._id}}" />
-        <input type="submit" class="btn-primary" value="Add To Cart">
-        {{else}}
-        <p><a href="/user/login">Log in</a> to order this meal.</p>
-        {{/if}}
-        <input type="button" class="btn-primary" onclick="location.href='/menu'" value="Back to the menu">
-    </form>
+<div class="wrap page">
+    <div class="detail">
+        <img src="{{meal.pic}}" alt="Illustration of {{meal.name}}" width="640" height="480">
+        <div>
+            <h1>{{meal.name}}</h1>
+            <p class="lead">{{meal.desc}}</p>
+            <dl class="spec">
+                <div><dt>Cooking time</dt><dd>{{meal.cookingTime}} min</dd></div>
+                <div><dt>Servings</dt><dd>{{meal.servings}}</dd></div>
+                <div><dt>Per serving</dt><dd>{{meal.calories}} kcal</dd></div>
+            </dl>
+            <h3 style="margin-top: 20px;">In the box</h3>
+            <ul class="ingredients">
+                {{#each ingredients}}<li>{{this}}</li>{{/each}}
+            </ul>
+            {{#if user}}
+            <form class="buy" action="/order/cart?_method=PUT" method="POST" data-add="{{meal.name}}">
+                <input type="hidden" name="mealId" value="{{meal._id}}">
+                <div class="stepper" data-stepper>
+                    <button type="button" data-step="-1" aria-label="Decrease quantity" hidden>−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="{{maxQuantity}}" step="1" aria-label="Quantity" required>
+                    <button type="button" data-step="1" aria-label="Increase quantity" hidden>+</button>
+                </div>
+                <span class="price" data-subtotal="{{meal.price}}">${{money meal.price}}</span>
+                <button class="btn" type="submit">Add to cart</button>
+            </form>
+            {{else}}
+            <div class="buy">
+                <span class="price">${{money meal.price}}</span>
+                <a class="btn" href="/user/login">Log in to order</a>
+            </div>
+            {{/if}}
+        </div>
+    </div>
+    {{#if related}}
+    <section style="margin-top: 80px;">
+        <h2>You might also like</h2>
+        <div class="meal-grid">
+            {{#each related}}
+            {{> mealCard meal=this user=../user}}
+            {{/each}}
+        </div>
+    </section>
+    {{/if}}
 </div>

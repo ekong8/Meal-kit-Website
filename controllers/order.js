@@ -3,7 +3,7 @@ const Meal = require("../models/meal")
 const Order = require("../models/order")
 const mailer = require("../lib/mailer")
 const viewEngine = require("../renderer")
-const { MAX_QUANTITY, getCartView, addToCart, removeFromCart } = require("../services/cart")
+const { MAX_QUANTITY, getCartView, getCartCount, addToCart, setQuantity, removeFromCart } = require("../services/cart")
 const { checkout } = require("../services/checkout")
 const { OrderError } = require("../services/errors")
 const asyncHandler = require("../middleware/asyncHandler")
@@ -17,16 +17,42 @@ const showOrderError = (res, err) =>
 router.get("/details/:id", asyncHandler(async (req, res, next) => {
   const meal = await Meal.findById(req.params.id).lean()
   if (!meal) return next()
-  res.render("mealkit/details", { meal, maxQuantity: MAX_QUANTITY })
+  const related = await Meal.find({ category: meal.category, _id: { $ne: meal._id } }).limit(4).lean()
+  res.render("mealkit/details", {
+    title: meal.name,
+    meal,
+    related,
+    ingredients: meal.included.split(",").map((name) => name.trim()).filter(Boolean),
+    maxQuantity: MAX_QUANTITY,
+  })
 }))
 
 router.get("/cart", isLoggedIn, asyncHandler(async (req, res) => {
-  res.render("mealkit/cart", await getCartView(req.session.user._id))
+  res.render("mealkit/cart", {
+    title: "Cart",
+    maxQuantity: MAX_QUANTITY,
+    ...(await getCartView(req.session.user._id)),
+  })
 }))
 
 router.put("/cart", isLoggedIn, asyncHandler(async (req, res) => {
+  // 메뉴 화면은 페이지를 옮기지 않고 담기 때문에 JSON으로 요청합니다.
+  const wantsJson = req.accepts(["html", "json"]) === "json"
+  const userId = req.session.user._id
   try {
-    await addToCart(req.session.user._id, req.body.mealId, req.body.quantity)
+    await addToCart(userId, req.body.mealId, req.body.quantity)
+    if (wantsJson) return res.json({ cartCount: await getCartCount(userId) })
+    res.redirect("/order/cart")
+  } catch (err) {
+    if (!(err instanceof OrderError)) throw err
+    if (wantsJson) return res.status(400).json({ message: err.message })
+    showOrderError(res, err)
+  }
+}))
+
+router.put("/cart/meal/:id", isLoggedIn, asyncHandler(async (req, res) => {
+  try {
+    await setQuantity(req.session.user._id, req.params.id, req.body.quantity)
     res.redirect("/order/cart")
   } catch (err) {
     if (!(err instanceof OrderError)) throw err
@@ -69,7 +95,7 @@ router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, n
     userId: req.session.user._id,
   }).lean()
   if (!order) return next()
-  res.render("mealkit/confirm", { order })
+  res.render("mealkit/confirm", { title: "Order placed", order })
 }))
 
 module.exports = router

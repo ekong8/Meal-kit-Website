@@ -5,18 +5,21 @@
 
 - **데모:** https://k-food-mealkit.onrender.com/
 - **개발:** 2020.10 ~ 2021.02 (Seneca College 과제에서 시작한 1인 프로젝트), 2026.12 개선
-- **기술:** Node.js, Express, MongoDB(Mongoose), Handlebars
+- **기술:** Node.js, Express, MongoDB(Mongoose), Handlebars, CSS, JavaScript
 
 > 무료 서버라서 15분 동안 접속이 없으면 잠듭니다. 첫 화면이 뜨기까지 1분 정도 걸릴 수 있습니다.
 > 결제(PG) 연동은 없으며, 실제로 결제되거나 배송되지 않습니다.
 
-| 메뉴 | 장바구니 | 주문 완료 |
+![메인 화면](docs/home.png)
+
+| 메뉴 | 장바구니 | 휴대폰 |
 | --- | --- | --- |
-| ![메뉴](docs/menu.png) | ![장바구니](docs/cart.png) | ![주문 완료](docs/order-complete.png) |
+| ![메뉴](docs/menu.png) | ![장바구니](docs/cart.png) | ![휴대폰 화면](docs/mobile.png) |
 
 ## 주요 기능
 
-- **회원:** 가입, 로그인, 장바구니, 주문, 주문 내역 조회
+- **메뉴:** 분류, 재료 검색, 가격·조리 시간순 정렬
+- **회원:** 가입, 로그인, 장바구니 수량 변경, 주문, 주문 내역 조회
 - **관리자:** 상품 등록·수정·삭제, 이미지 업로드, 카테고리 관리
 - **메일:** 가입 환영 메일과 주문 영수증 (선택 기능, 설정하지 않아도 동작)
 
@@ -45,6 +48,13 @@
 | 로그인하지 않아도 카테고리를 추가·삭제할 수 있음 | 권한 확인 누락 | 관리자 라우터 전체에 권한 확인 적용 |
 | 세션에 비밀번호 해시가 들어 있음 | 회원 정보를 통째로 저장 | 화면에 필요한 값만 저장 |
 
+## 화면 구성
+
+- 화면 크기에 맞춰 배치가 바뀌어 PC와 휴대폰에서 모두 쓸 수 있습니다.
+- 메뉴에서 상품을 담으면 페이지를 옮기지 않고 장바구니 수량만 갱신합니다.
+- JavaScript가 꺼져 있어도 가입, 담기, 주문이 모두 동작합니다. 편의 기능만 `public/js/app.js`로 더했습니다.
+- 음식 그림은 이 프로젝트를 위해 SVG로 만들었습니다.
+
 ## 폴더 구조
 
 ```
@@ -54,6 +64,8 @@ controllers/    요청을 받고 화면을 응답
 services/       장바구니와 주문 규칙 (cart, checkout, money)
 models/         MongoDB 스키마
 middleware/     로그인·관리자 확인
+views/          Handlebars 화면
+public/         CSS, JavaScript, 그림
 lib/mailer.js   메일 발송
 scripts/seed.js 예시 상품과 관리자 계정 생성
 test/           자동 테스트
@@ -86,7 +98,7 @@ npm test
 ```
 
 메모리에서 실행되는 MongoDB를 처음 한 번 내려받아 사용하므로 별도 설정이 필요 없습니다.
-음수 수량, 중복 주문, 메일 실패, 권한 확인 등 20개 항목을 검사합니다. GitHub에 올리면 GitHub Actions에서도 자동으로 실행됩니다.
+음수 수량, 중복 주문, 메일 실패, 권한 확인 등 23개 항목을 검사합니다. GitHub에 올리면 GitHub Actions에서도 자동으로 실행됩니다.
 
 ## 배포
 

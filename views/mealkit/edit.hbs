@@ -1,14 +1,12 @@
-<link rel="stylesheet" href="/css/registration.css">
-<div class="page-content">
-    <form class="signup-form" method="POST" action="/mealkit/{{meal._id}}?_method=PUT" enctype="multipart/form-data">
-        <h3>Edit Mealkit</h3>
-        <br>
-        <hr>
-        <br>
-        {{> mealFields}}
-        <img src="{{meal.pic}}" alt="{{meal.name}}" width="100%" />
-        <div class="row-col-1">
-            <input type="submit" class="btn-primary" value="Save" />
-        </div>
-    </form>
+<div class="wrap page">
+    <div class="form-page wide">
+        <h1>Edit meal</h1>
+        <form class="form" method="POST" action="/mealkit/{{meal._id}}?_method=PUT" enctype="multipart/form-data">
+            {{> mealFields}}
+            <div class="actions">
+                <button class="btn" type="submit">Save changes</button>
+                <a class="btn btn-line" href="/user/dashboard">Cancel</a>
+            </div>
+        </form>
+    </div>
 </div>

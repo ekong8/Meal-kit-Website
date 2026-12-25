@@ -1,74 +1,56 @@
- <link rel="stylesheet" href="/css/dashboard.css">
- <div id="dash" class="dashboard">
-     <h2>Welcome Admin {{user.firstName}} {{user.lastName}}</h2> <br>
-     <table>
-         <thead>
-             <tr>
-                 <th>Name</th>
-                 <th>Ingredients</th>
-                 <th>Category</th>
-                 <th>Price($)</th>
-                 <th>Top Menu</th>
-                 <th>Actions</th>
-             </tr>
-         </thead>
-         <tbody>
-             {{#if meals}}
-             {{#each meals}}
-             <tr>
-                 <td>{{name}}</td>
-                 <td>
-                     <div class="tooltip">Ingredients
-                         <div class="tooltip-text">{{included}}</div>
-                     </div>
-                 </td>
-                 <td>
-                     {{categoryName}}
-                 </td>
+<div class="wrap page">
+    <div class="page-head section-head">
+        <h1>Manage meals</h1>
+        <a class="btn" href="/mealkit/create">Add a meal</a>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr><th></th><th>Meal</th><th>Category</th><th>Price</th><th>Best seller</th><th></th></tr>
+            </thead>
+            <tbody>
+                {{#each meals}}
+                <tr>
+                    <td><img src="{{pic}}" alt="" width="640" height="480"></td>
+                    <td><b>{{name}}</b></td>
+                    <td>{{categoryName}}</td>
+                    <td class="num">${{money price}}</td>
+                    <td>{{#if topmenu}}Yes{{else}}No{{/if}}</td>
+                    <td>
+                        <div class="cell-actions">
+                            <a class="btn-text" href="/mealkit/edit/{{_id}}">Edit</a>
+                            <form method="POST" action="/mealkit/{{_id}}?_method=DELETE" data-confirm="Delete {{name}}?">
+                                <button class="btn-text" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6">No meals yet. Add the first one.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
 
-
-                 <td>{{money price}}</td>
-                 <td>
-                     <input type="checkbox" name="topmenu" {{#if topmenu}} checked {{/if}}disabled />
-                 </td>
-                 <td>
-                     <button type="button" onclick="location.href='/mealkit/edit/{{_id}}'"
-                         style="display: inline-block;">Edit</button>
-                     <form method="POST" action="/mealkit/{{_id}}?_method=DELETE" style="display: inline-block;">
-                         <button type="submit" style="margin-left: 4px; display:inline-block;">Delete</button>
-                     </form>
-                 </td>
-             </tr>
-             {{/each}}
-             {{else}}
-             <tr>
-                 <td colspan="6" style="text-align: center;">No meals found</td>
-             </tr>
-             {{/if}}
-         </tbody>
-         <tfoot>
-             <tr>
-                 <td colspan="5"></td>
-                 <td>
-                     <button type="button" onclick="location.href='/mealkit/create'" style="width: 65%;"> Add New Meal </button>
-                 </td>
-             </tr>
-         </tfoot>
-     </table>
- </div>
-<div class="dashboard">
-    <h3>Categories</h3>
-    <ul class="category-list">
-        {{#each categories}}
-        <li>{{displayName}}
-            <form method="POST" action="/mealkit/category/{{name}}?_method=DELETE">
-                <button type="submit">Delete</button>
-            </form>
-        </li>
-        {{/each}}
-    </ul>
-    <form method="POST" action="/mealkit/category">
-        <input name="name" placeholder="New category name" required />
-        <button type="submit">Add</button>
-    </form>
+    <section style="margin-top: 64px;">
+        <h2>Categories</h2>
+        <div class="table-scroll" style="max-width: 420px; margin-top: 12px;">
+            <table>
+                {{#each categories}}
+                <tr>
+                    <td>{{displayName}}</td>
+                    <td>
+                        <form method="POST" action="/mealkit/category/{{name}}?_method=DELETE" data-confirm="Delete {{displayName}}?">
+                            <button class="btn-text" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {{/each}}
+            </table>
+        </div>
+        <form class="inline-form" method="POST" action="/mealkit/category">
+            <input name="name" placeholder="New category name" aria-label="New category name" required>
+            <button class="btn" type="submit">Add</button>
+        </form>
+    </section>
 </div>

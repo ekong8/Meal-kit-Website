@@ -41,7 +41,7 @@ function validateRegistration({ firstName, lastName, username, password, passwor
   return errors
 }
 
-router.get("/registration", isLoggedOut, (req, res) => res.render("user/registration"))
+router.get("/registration", isLoggedOut, (req, res) => res.render("user/registration", { title: "Sign up" }))
 
 router.post("/registration", isLoggedOut, asyncHandler(async (req, res) => {
   const { firstName, lastName, username, password } = req.body
@@ -67,7 +67,7 @@ router.post("/registration", isLoggedOut, asyncHandler(async (req, res) => {
   res.status(400).render("user/registration", { firstName, lastName, username, errors })
 }))
 
-router.get("/login", isLoggedOut, (req, res) => res.render("user/login"))
+router.get("/login", isLoggedOut, (req, res) => res.render("user/login", { title: "Log in" }))
 
 router.post("/login", isLoggedOut, asyncHandler(async (req, res) => {
   const { username = "", password = "" } = req.body
@@ -96,6 +96,7 @@ router.get("/dashboard/admin", isAdmin, asyncHandler(async (req, res) => {
   const [meals, categories] = await Promise.all([Meal.find().lean(), Category.find().lean()])
   const nameOf = new Map(categories.map((c) => [c.name, c.displayName || c.name]))
   res.render("user/dashAdmin", {
+    title: "Manage meals",
     meals: meals.map((meal) => ({ ...meal, categoryName: nameOf.get(meal.category) || "None" })),
     categories,
   })
@@ -103,7 +104,7 @@ router.get("/dashboard/admin", isAdmin, asyncHandler(async (req, res) => {
 
 router.get("/dashboard/user", isLoggedIn, asyncHandler(async (req, res) => {
   const orders = await Order.find({ userId: req.session.user._id }).sort("-createdAt").limit(20).lean()
-  res.render("user/dashUser", { orders })
+  res.render("user/dashUser", { title: "My orders", orders })
 }))
 
 module.exports = router

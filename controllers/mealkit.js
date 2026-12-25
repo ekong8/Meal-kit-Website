@@ -38,6 +38,7 @@ async function validateMeal(body, image, { imageRequired }) {
     cookingTime: number("cookingTime", "Cooking time", 1),
     servings: number("servings", "Servings", 1),
     calories: number("calories", "Calories", 0),
+    spice: ["1", "2"].includes(body.spice) ? Number(body.spice) : 0,
     topmenu: body.topmenu === "yes",
   }
   if (!["yes", "no"].includes(body.topmenu)) err.topmenu = ["Please select yes or no."]

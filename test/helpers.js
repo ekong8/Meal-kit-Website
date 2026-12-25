@@ -37,11 +37,11 @@ async function stop() {
 // 쿠키를 기억하는 간단한 브라우저입니다.
 function createClient() {
   let cookie = ""
-  return async function request(method, path, form) {
+  return async function request(method, path, form, headers = {}) {
     const response = await fetch(baseUrl + path, {
       method,
       redirect: "manual",
-      headers: cookie ? { cookie } : {},
+      headers: cookie ? { ...headers, cookie } : headers,
       body: form ? new URLSearchParams(form) : undefined,
     })
     const setCookie = response.headers.getSetCookie()[0]

@@ -1,39 +1,51 @@
-<main>
-    <h1 id="learn">How it works?</h1>
-    <div class="content">
-        <div class="box">
-            <img src="/img/meals/squid-mixed-stew.jpg" alt="Squid mixed stew">
-            <p>
-                Choose a recipe from the menu
-            </p>
+<section class="hero">
+    <div class="wrap">
+        <div class="hero-copy">
+            <h1>Korean dinner, already measured.</h1>
+            <p>Every ingredient for one dish, portioned and ready.{{#if mealCount}} The quickest kit is on the table in {{fastest}} minutes.{{/if}}</p>
+            <div class="hero-actions">
+                <a class="btn" href="/menu">See the menu</a>
+                {{#unless user}}<a class="btn btn-line" href="/user/registration">Sign up to order</a>{{/unless}}
+            </div>
         </div>
+        <div class="hero-table" aria-hidden="true">
+            <img class="hero-stew" src="/img/hero-stew.svg" alt="">
+            <img class="hero-soba" src="/img/hero-soba.svg" alt="">
+            <img class="hero-main" src="/img/hero-bibimbap.svg" alt="">
+        </div>
+    </div>
+</section>
 
-        <div class="box">
-            <img src="/img/meals/bibimbap.jpg" alt="Bibimbap">
-            <p>
-                Add it to your cart and check the total
-            </p>
+<section class="section">
+    <div class="wrap">
+        <div class="section-head">
+            <h2>Best sellers</h2>
+            <a href="/menu">All {{mealCount}} meals</a>
         </div>
-        <div class="box">
-            <img src="/img/meals/cold-soba.jpg" alt="Cold soba noodles">
-            <p>
-                Place the order and see it in your order history
-            </p>
+        <div class="meal-grid">
+            {{#each meals}}
+            {{> mealCard meal=this user=../user}}
+            {{/each}}
         </div>
     </div>
-    <a href="#topMeal"><button>Order now</button></a>
-</main>
-<div class="top-meal">
-    <h1 id="topMeal">K-Food Best Packages</h1>
-    <div class="top-meal-menu">
-        {{#each meals}}
-        <div class="meals-box">
-            <img src="{{pic}}" alt="{{name}}">
-            <h3>{{name}}</h3>
-            <button type="button" onclick="location.href='/order/details/{{_id}}'">${{money price}}</button>
-            <p>{{included}}</p>
-        </div>
-        {{/each}}
+</section>
+
+<section class="section section-tint" id="how">
+    <div class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps">
+            <li>
+                <h3>Pick your meals</h3>
+                <p>Filter by style, search an ingredient or sort by cooking time.</p>
+            </li>
+            <li>
+                <h3>Check the total</h3>
+                <p>Change quantities in your cart. The price is calculated on the server.</p>
+            </li>
+            <li>
+                <h3>Place the order</h3>
+                <p>You get an order number, and the receipt stays in My orders.</p>
+            </li>
+        </ol>
     </div>
-    <a href="/menu"><button>K-Food all Menu</button></a>
-</div>
+</section>

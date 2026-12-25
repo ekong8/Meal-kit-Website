@@ -1,72 +1,39 @@
-<link rel="stylesheet" href="/css/registration.css">
-<div class="page-content">
-    <form class="signup-form"  action="/user/registration" method="POST">
-        <h3>Sign-up</h3>
-        <br>
-        <hr>
-        {{#if errors.other}}
-        <br>
-        <ul style="padding: 0 32px">
-            {{#each errors.other}}
-            <li style="color: red; width:auto">{{this}}</li>
-            {{/each}}
-        </ul>
-        <br>
-        <hr>
-        {{/if}}
-        <div class="input-group">
-            <label for="name">Name</label>
-            <div id="name" class="row-col-2">
-                <input name="firstName" type="text" placeholder="First Name" value="{{firstName}}" />
-                <input name="lastName" type="text" placeholder="Last Name" value="{{lastName}}" />
+<div class="wrap page">
+    <div class="form-page">
+        <h1>Create an account</h1>
+        <p class="muted" style="margin-top: 12px;">This is a demo site, so please use a password you do not use anywhere else.</p>
+        <form class="form" action="/user/registration" method="POST">
+            {{#each errors.other}}<p class="error alert" role="alert">{{this}}</p>{{/each}}
+            <div class="form-two">
+                <div class="field">
+                    <label for="firstName">First name</label>
+                    <input id="firstName" name="firstName" value="{{firstName}}" autocomplete="given-name" maxlength="50" required>
+                    {{> errors list=errors.fName}}
                 </div>
-                <div>
-                    {{#each errors.fName}}
-                    <div class="login-vdt">{{this}}</div>
-                    {{/each}}
-                    {{#each errors.lName}}
-                    <div class="login-vdt">{{this}}</div>
-                    {{/each}}
-                </div>
-
-
-            <div class="input-group">
-                <label for="username">User Name</label>
-                <div class="row-col-1">
-                    <input name="username" type="email" placeholder="example@gmail.com" value="{{username}}" />
-                    <div>
-                        {{#each errors.username}}
-                        <div class="login-vdt">{{this}}</div>
-                        {{/each}}
-                    </div>
+                <div class="field">
+                    <label for="lastName">Last name</label>
+                    <input id="lastName" name="lastName" value="{{lastName}}" autocomplete="family-name" maxlength="50" required>
+                    {{> errors list=errors.lName}}
                 </div>
             </div>
-
-            <div class="input-group">
+            <div class="field">
+                <label for="username">Email</label>
+                <input id="username" name="username" type="email" value="{{username}}" autocomplete="email" required>
+                {{> errors list=errors.username}}
+            </div>
+            <div class="field">
                 <label for="password">Password</label>
-                <div class="row-col-1">
-                    <input name="password" type="password" placeholder="Password" />
-                    <div>
-                        {{#each errors.password}}
-                        <div class="login-vdt">{{this}}</div>
-                        {{/each}}
-                    </div>
-                </div>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                <span class="hint">8 characters or more</span>
+                {{> errors list=errors.password}}
             </div>
-
-            <div class="input-group">
-                <label for="passwordConfirm">Password Confirm</label>
-                <div class="row-col-1">
-                    <input name="passwordConfirm" type="password" placeholder="Password Confirm" />
-                    <div>
-                        {{#each errors.passwordConfirm}}
-                        <div class="login-vdt">{{this}}</div>
-                        {{/each}}
-                    </div>
-                </div>
+            <div class="field">
+                <label for="passwordConfirm">Confirm password</label>
+                <input id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required>
+                {{> errors list=errors.passwordConfirm}}
             </div>
-            <div class="row-col-1">
-                <input type="submit" class="btn-primary" value="Sign Up" />
-            </div>
-    </form>
+            <button class="btn btn-wide" type="submit">Create account</button>
+            <p>Already have an account? <a href="/user/login">Log in</a></p>
+        </form>
+    </div>
 </div>

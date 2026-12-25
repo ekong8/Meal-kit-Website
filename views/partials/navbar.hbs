@@ -1,21 +1,24 @@
-<header>
-    <p class="logo"><a class="logo" href="/">K-Food</a></p>
-    <nav>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/menu">Menu</a></li>
-        </ul>
-    </nav>
-    <div>
-        {{#if user}}
-        <a href="/order/cart" class="dash-name">Cart</a>
-        <a href="/user/dashboard" class="dash-name">Hello, {{user.firstName}} {{user.lastName}}</a>
-        <form action="/user/logout" method="POST" style="display: inline-block;">
-            <button type="submit" class="btn2">Logout</button>
-        </form>
-        {{else}}
-        <button type="button" onclick="location.href='/user/registration'">Sign Up</button>
-        <button type="button" onclick="location.href='/user/login'" class="btn2">Login</button>
-        {{/if}}
+<header class="site-header">
+    <div class="wrap">
+        <a class="logo" href="/"><img src="/img/favicon.svg" alt="">K-Food</a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="/menu" {{#if (eq path "/menu")}}aria-current="page"{{/if}}>Menu</a>
+            {{#if user}}
+            <a href="/user/dashboard">{{#if user.isClerk}}Manage meals{{else}}My orders{{/if}}</a>
+            {{else}}
+            <a href="/#how">How it works</a>
+            {{/if}}
+        </nav>
+        <div class="account">
+            {{#if user}}
+            <a class="cart-link" href="/order/cart">Cart <span class="badge" data-cart-count>{{cartCount}}</span></a>
+            <form action="/user/logout" method="POST">
+                <button class="btn btn-line btn-small" type="submit">Log out</button>
+            </form>
+            {{else}}
+            <a href="/user/login">Log in</a>
+            <a class="btn btn-small" href="/user/registration">Sign up</a>
+            {{/if}}
+        </div>
     </div>
 </header>

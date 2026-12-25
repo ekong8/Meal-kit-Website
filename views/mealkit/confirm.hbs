@@ -1,31 +1,18 @@
-<link rel="stylesheet" href="/css/dashboard.css">
-<div class="dashboard">
-    <h2>Your order is complete</h2> <br>
-    <p>Order number: <b>{{order.orderNumber}}</b> · {{date order.createdAt}}</p> <br>
-    <table>
-        <thead>
-            <tr>
-                <th>Meal</th>
-                <th>Price</th>
-                <th>Quantity</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{#each order.details}}
-            <tr>
-                <td>{{name}}</td>
-                <td>${{money price}}</td>
-                <td>{{quantity}}</td>
-            </tr>
-            {{/each}}
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="2"><b>Total</b></td>
-                <td><b>${{money order.totalPrice}}</b></td>
-            </tr>
-        </tfoot>
-    </table>
-    <br>
-    <p><a href="/user/dashboard/user">My orders</a> · <a href="/menu">Menu</a></p>
+<div class="wrap page">
+    <div class="done">
+        <h1>Order placed</h1>
+        <p class="muted" style="margin-top: 12px;">Order <b class="num">{{order.orderNumber}}</b> on {{date order.createdAt}}</p>
+        <div class="panel">
+            <ul class="receipt">
+                {{#each order.details}}
+                <li class="row"><span>{{name}} × {{quantity}}</span><span class="num">${{money price}} each</span></li>
+                {{/each}}
+            </ul>
+            <div class="row row-total" style="margin-bottom: 0;"><span>Total</span><span class="num">${{money order.totalPrice}}</span></div>
+        </div>
+        <div class="actions">
+            <a class="btn" href="/user/dashboard/user">See my orders</a>
+            <a class="btn btn-line" href="/menu">Back to the menu</a>
+        </div>
+    </div>
 </div>

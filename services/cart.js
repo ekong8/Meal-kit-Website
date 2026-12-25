@@ -59,8 +59,21 @@ async function addToCart(userId, mealId, rawQuantity) {
   }
 }
 
+async function setQuantity(userId, mealId, rawQuantity) {
+  const quantity = parseQuantity(rawQuantity)
+  if (!quantity) {
+    throw new OrderError("INVALID_QUANTITY", `Quantity must be a whole number from 1 to ${MAX_QUANTITY}.`)
+  }
+  await Cart.updateOne({ userId, "meals.meal": mealId }, { $set: { "meals.$.quantity": quantity } })
+}
+
+async function getCartCount(userId) {
+  const cart = await Cart.findOne({ userId }).lean()
+  return cart ? cart.meals.reduce((sum, item) => sum + item.quantity, 0) : 0
+}
+
 async function removeFromCart(userId, mealId) {
   await Cart.updateOne({ userId }, { $pull: { meals: { meal: mealId } } })
 }
 
-module.exports = { MAX_QUANTITY, parseQuantity, getCartView, addToCart, removeFromCart }
+module.exports = { MAX_QUANTITY, parseQuantity, getCartView, getCartCount, addToCart, setQuantity, removeFromCart }

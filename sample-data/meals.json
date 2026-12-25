@@ -9,7 +9,8 @@
     "servings": 1,
     "calories": 400,
     "topmenu": true,
-    "pic": "/img/meals/squid-mixed-stew.jpg"
+    "pic": "/img/meals/squid-mixed-stew.svg",
+    "spice": 2
   },
   {
     "name": "Seafood scallion pancake",
@@ -21,11 +22,12 @@
     "servings": 2,
     "calories": 469,
     "topmenu": true,
-    "pic": "/img/meals/seafood-scallion-pancake.jpg"
+    "pic": "/img/meals/seafood-scallion-pancake.svg",
+    "spice": 0
   },
   {
     "name": "Bibimbap",
-    "included": "Beef, Carrot, Squash, Cucumber, Korean radish, Shitake mushroom, Egg",
+    "included": "Beef, Carrot, Squash, Cucumber, Korean radish, Shiitake mushroom, Egg",
     "price": 12.95,
     "desc": "Colorful, healthy and delicious. Nutritionally packed with variety of veggies and no sub-therapeutic antibiotic beef (rice not included).",
     "cookingTime": 10,
@@ -33,7 +35,8 @@
     "servings": 1,
     "calories": 476,
     "topmenu": true,
-    "pic": "/img/meals/bibimbap.jpg"
+    "pic": "/img/meals/bibimbap.svg",
+    "spice": 2
   },
   {
     "name": "Black bean noodle",
@@ -45,7 +48,8 @@
     "servings": 1,
     "calories": 592,
     "topmenu": true,
-    "pic": "/img/meals/black-bean-noodle.jpg"
+    "pic": "/img/meals/black-bean-noodle.svg",
+    "spice": 0
   },
   {
     "name": "Chewy pork belly",
@@ -57,7 +61,8 @@
     "servings": 1,
     "calories": 609,
     "topmenu": false,
-    "pic": "/img/meals/chewy-pork-belly.jpg"
+    "pic": "/img/meals/chewy-pork-belly.svg",
+    "spice": 2
   },
   {
     "name": "Bulgogi casserole",
@@ -69,7 +74,8 @@
     "servings": 2,
     "calories": 561,
     "topmenu": false,
-    "pic": "/img/meals/bulgogi-casserole.jpg"
+    "pic": "/img/meals/bulgogi-casserole.svg",
+    "spice": 0
   },
   {
     "name": "Bulgogi with Eggplant",
@@ -81,7 +87,8 @@
     "servings": 1,
     "calories": 507,
     "topmenu": false,
-    "pic": "/img/meals/bulgogi-eggplant.jpg"
+    "pic": "/img/meals/bulgogi-eggplant.svg",
+    "spice": 1
   },
   {
     "name": "Army base stew",
@@ -93,11 +100,12 @@
     "servings": 1,
     "calories": 743,
     "topmenu": false,
-    "pic": "/img/meals/army-base-stew.jpg"
+    "pic": "/img/meals/army-base-stew.svg",
+    "spice": 2
   },
   {
     "name": "Cold Soba noodles",
-    "included": "Buckwheat noodle, Korean radish, Scallion, Wassabi",
+    "included": "Buckwheat noodle, Korean radish, Scallion, Wasabi",
     "price": 9.95,
     "desc": "Made with healthy buckwheat noodle along with doofood's own MSG-free dipping sauce.",
     "cookingTime": 6,
@@ -105,7 +113,8 @@
     "servings": 1,
     "calories": 751,
     "topmenu": false,
-    "pic": "/img/meals/cold-soba.jpg"
+    "pic": "/img/meals/cold-soba.svg",
+    "spice": 0
   },
   {
     "name": "Pork with chives",
@@ -117,6 +126,7 @@
     "servings": 1,
     "calories": 649,
     "topmenu": false,
-    "pic": "/img/meals/pork-chive.jpg"
+    "pic": "/img/meals/pork-chive.svg",
+    "spice": 0
   }
 ]

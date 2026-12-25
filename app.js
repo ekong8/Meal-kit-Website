@@ -4,6 +4,8 @@ const fileUpload = require("express-fileupload")
 const methodOverride = require("method-override")
 const mongoose = require("mongoose")
 const viewEngine = require("./renderer")
+const asyncHandler = require("./middleware/asyncHandler")
+const { getCartCount } = require("./services/cart")
 
 // sessionStore를 넘기지 않으면 메모리에 저장합니다. (테스트용)
 function createApp({ sessionStore, secret }) {
@@ -45,10 +47,17 @@ function createApp({ sessionStore, secret }) {
     })
   )
 
-  app.use((req, res, next) => {
-    res.locals.user = req.session.user
-    next()
-  })
+  app.use(
+    asyncHandler(async (req, res, next) => {
+      res.locals.user = req.session.user
+      res.locals.path = req.path
+      // 상단 메뉴에 장바구니 수량을 보여 줍니다.
+      if (req.method === "GET" && req.session.user) {
+        res.locals.cartCount = await getCartCount(req.session.user._id)
+      }
+      next()
+    })
+  )
 
   app.use("/", require("./controllers/general"))
   app.use("/user", require("./controllers/user"))
