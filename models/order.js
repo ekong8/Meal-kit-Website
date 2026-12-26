@@ -15,6 +15,19 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     totalPrice: { type: Number, required: true, min: 0 },
+    // 결제 기능을 켰을 때 만든 주문에만 있습니다. 금액은 원화입니다.
+    payment: {
+      type: new mongoose.Schema(
+        {
+          status: { type: String, enum: ["PENDING", "PAID", "FAILED", "PARTIAL_CANCELED", "CANCELED"], required: true },
+          amount: { type: Number, required: true },
+          canceledAmount: { type: Number, default: 0 },
+          tid: String,
+          reason: String,
+        },
+        { _id: false }
+      ),
+    },
   },
   { timestamps: true }
 )

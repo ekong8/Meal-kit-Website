@@ -65,4 +65,6 @@ async function createMember() {
   return { request, username }
 }
 
-module.exports = { start, stop, createClient, createMember }
+const url = (path) => baseUrl + path
+
+module.exports = { start, stop, createClient, createMember, url }

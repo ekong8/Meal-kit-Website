@@ -24,6 +24,7 @@ function createApp({ sessionStore, secret }) {
   })
 
   app.use(express.static("public"))
+  app.use("/payment", require("./controllers/payment"))
   app.use(express.urlencoded({ extended: false }))
   // HTML form은 PUT, DELETE를 보낼 수 없어서 ?_method=PUT 형태로 받습니다. (POST 요청만 허용)
   app.use(methodOverride("_method", { methods: ["POST"] }))

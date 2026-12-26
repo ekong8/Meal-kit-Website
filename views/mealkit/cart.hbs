@@ -35,7 +35,8 @@
             <div class="row" style="margin-top: 12px;"><span>Items</span><span class="num">{{cartCount}}</span></div>
             <div class="row row-total"><span>Order total</span><span class="num">${{money totalPrice}}</span></div>
             <form method="POST" action="/order/cart/checkout" data-once>
-                <button class="btn btn-wide" type="submit">Place order</button>
+                {{#if paymentEnabled}}{{> testCard}}{{/if}}
+                <button class="btn btn-wide" type="submit">{{#if paymentEnabled}}Pay and place order{{else}}Place order{{/if}}</button>
             </form>
             <p class="muted">This is a demo. You will not be charged.</p>
         </aside>

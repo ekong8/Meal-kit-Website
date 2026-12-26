@@ -4,6 +4,7 @@ const User = require("../models/User")
 const Meal = require("../models/meal")
 const Category = require("../models/mealCategory")
 const Order = require("../models/order")
+const { describe } = require("../services/payment")
 const mailer = require("../lib/mailer")
 const viewEngine = require("../renderer")
 const asyncHandler = require("../middleware/asyncHandler")
@@ -110,7 +111,10 @@ router.get("/dashboard/admin", isAdmin, asyncHandler(async (req, res) => {
 
 router.get("/dashboard/user", isLoggedIn, asyncHandler(async (req, res) => {
   const orders = await Order.find({ userId: req.session.user._id }).sort("-createdAt").limit(20).lean()
-  res.render("user/dashUser", { title: "My orders", orders })
+  res.render("user/dashUser", {
+    title: "My orders",
+    orders: orders.map((order) => ({ ...order, payment: describe(order) })),
+  })
 }))
 
 module.exports = router

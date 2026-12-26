@@ -4,6 +4,7 @@ const Meal = require("../models/meal")
 const Order = require("../models/order")
 const { OrderError } = require("./errors")
 const { calculateTotal } = require("./money")
+const { newPayment } = require("./payment")
 
 function createOrderNumber(now = new Date()) {
   const date = now.toISOString().slice(0, 10).replace(/-/g, "")
@@ -38,11 +39,13 @@ async function checkout(userId) {
       return { meal: meal._id, name: meal.name, price: meal.price, quantity }
     })
 
+    const totalPrice = calculateTotal(details)
     return await Order.create({
       orderNumber: createOrderNumber(),
       userId,
       details,
-      totalPrice: calculateTotal(details),
+      totalPrice,
+      payment: newPayment(totalPrice),
     })
   } catch (err) {
     await Cart.updateOne({ userId }, { $push: { meals: { $each: claimed.meals.map((m) => m.toObject()) } } })

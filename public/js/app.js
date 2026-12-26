@@ -126,6 +126,15 @@
     update() // 뒤로 가기로 돌아오면 브라우저가 남겨 둔 검색어를 반영
   }
 
+  // 결제 결과를 기다리는 동안 화면을 새로고침합니다. 1분이 지나면 멈춥니다.
+  const waiting = $("[data-refresh]")
+  if (waiting) {
+    const key = `refresh:${location.pathname}`
+    const count = Number(sessionStorage.getItem(key)) + 1
+    sessionStorage.setItem(key, count)
+    if (count <= 15) setTimeout(() => location.reload(), waiting.dataset.refresh * 1000)
+  }
+
   // ---------- 주문과 삭제 ----------
   $$("form[data-once]").forEach((form) =>
     form.addEventListener("submit", () => ($("button", form).disabled = true))

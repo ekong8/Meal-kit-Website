@@ -2,10 +2,11 @@ const express = require("express")
 const Meal = require("../models/meal")
 const Order = require("../models/order")
 const mailer = require("../lib/mailer")
-const viewEngine = require("../renderer")
 const { MAX_QUANTITY, getCartView, getCartCount, addToCart, setQuantity, removeFromCart } = require("../services/cart")
 const { checkout } = require("../services/checkout")
 const { OrderError } = require("../services/errors")
+const payment = require("../services/payment")
+const { sendReceipt } = require("../services/receipt")
 const asyncHandler = require("../middleware/asyncHandler")
 const { isLoggedIn } = require("../middleware/user")
 
@@ -28,8 +29,10 @@ router.get("/details/:id", asyncHandler(async (req, res, next) => {
 }))
 
 router.get("/cart", isLoggedIn, asyncHandler(async (req, res) => {
+  payment.wakeUp()
   res.render("mealkit/cart", {
     title: "Cart",
+    paymentEnabled: payment.isEnabled(),
     maxQuantity: MAX_QUANTITY,
     ...(await getCartView(req.session.user._id)),
   })
@@ -75,24 +78,11 @@ router.post("/cart/checkout", isLoggedIn, asyncHandler(async (req, res) => {
   }
 
   // 주문은 이미 저장됐습니다. 메일은 기다리지 않고 보내며, 실패해도 주문 결과에 영향이 없습니다.
-  sendReceipt(req.session.user, order.toObject())
+  // 결제 기능을 켰으면 영수증은 결제가 끝난 뒤에 보냅니다. (controllers/payment.js)
+  if (order.payment) await payment.pay(order, req.body.card)
+  else sendReceipt(req.session.user, order.toObject())
   res.redirect(`/order/complete/${order.orderNumber}`)
 }))
-
-async function sendReceipt(user, order) {
-  try {
-    const meals = await Meal.find({ _id: { $in: order.details.map((item) => item.meal) } }).lean()
-    const picOf = new Map(meals.map((meal) => [String(meal._id), meal.pic]))
-    const details = order.details.map((item) => {
-      const pic = picOf.get(String(item.meal))
-      return { ...item, pic: pic && new URL(pic, mailer.siteUrl()).href }
-    })
-    const html = await viewEngine.render("views/templates/orderReceipt.hbs", { ...order, details, user })
-    await mailer.sendQuietly({ to: user.username, subject: "K-Food Order Receipt", html })
-  } catch (err) {
-    console.error("Failed to create the receipt:", err.message)
-  }
-}
 
 router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, next) => {
   // userId까지 함께 찾아 다른 회원의 주문은 볼 수 없습니다.
@@ -101,7 +91,20 @@ router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, n
     userId: req.session.user._id,
   }).lean()
   if (!order) return next()
-  res.render("mealkit/confirm", { title: "Order placed", order, mailEnabled: mailer.isEnabled() })
+  res.render("mealkit/confirm", {
+    title: "Order placed",
+    order,
+    payment: payment.describe(order),
+    mailEnabled: mailer.isEnabled(),
+  })
+}))
+
+// 결제가 거절됐거나 결과를 받지 못한 주문을 다시 결제합니다.
+router.post("/complete/:orderNumber/pay", isLoggedIn, asyncHandler(async (req, res, next) => {
+  const order = await Order.findOne({ orderNumber: req.params.orderNumber, userId: req.session.user._id }).lean()
+  if (!order) return next()
+  if (payment.describe(order)?.canPay) await payment.pay(order, req.body.card)
+  res.redirect(`/order/complete/${order.orderNumber}`)
 }))
 
 module.exports = router

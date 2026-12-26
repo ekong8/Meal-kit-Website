@@ -17,6 +17,13 @@ services:
         generateValue: true
       - key: MONGO_DB_CONNECTION_STRING
         sync: false
+      # 결제 서버 연결. PAYMENT_NOTIFY_SECRET까지 있어야 결제가 켜집니다.
+      - key: PAYMENT_API_URL
+        value: https://payment-settlement-server.onrender.com
+      - key: PAYMENT_API_KEY
+        value: demo-key
+      - key: PAYMENT_NOTIFY_SECRET
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
