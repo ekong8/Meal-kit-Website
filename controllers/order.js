@@ -92,9 +92,10 @@ router.get("/complete/:orderNumber", isLoggedIn, asyncHandler(async (req, res, n
   }).lean()
   if (!order) return next()
   res.render("mealkit/confirm", {
-    title: "Order placed",
+    title: "Your order",
     order,
     payment: payment.describe(order),
+    refundFailed: req.query.refund === "failed",
     mailEnabled: mailer.isEnabled(),
   })
 }))
@@ -105,6 +106,14 @@ router.post("/complete/:orderNumber/pay", isLoggedIn, asyncHandler(async (req, r
   if (!order) return next()
   if (payment.describe(order)?.canPay) await payment.pay(order, req.body.card)
   res.redirect(`/order/complete/${order.orderNumber}`)
+}))
+
+// 주문을 취소하고 남은 금액을 모두 환불합니다. 본인 주문만 할 수 있습니다.
+router.post("/complete/:orderNumber/refund", isLoggedIn, asyncHandler(async (req, res, next) => {
+  const order = await Order.findOne({ orderNumber: req.params.orderNumber, userId: req.session.user._id }).lean()
+  if (!order) return next()
+  const failed = payment.describe(order)?.canRefund && !(await payment.refund(order))
+  res.redirect(`/order/complete/${order.orderNumber}${failed ? "?refund=failed" : ""}`)
 }))
 
 module.exports = router

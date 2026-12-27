@@ -1,8 +1,13 @@
 <div class="auth">
     <div class="auth-photo photo" aria-hidden="true"><img src="https://images.unsplash.com/photo-1718777791239-c473e9ce7376?auto=format&fit=crop&q=75&w=1200&h=1500" alt=""></div>
     <div class="form-page">
+        {{#if payment.canceled}}
+        <h1>Order canceled</h1>
+        <p class="lead">We refunded {{payment.refunded}} to your card.</p>
+        {{else}}
         <h1>Order placed</h1>
         <p class="lead">Thank you, {{user.firstName}}.{{#if mailEnabled}}{{#if payment}}{{#unless payment.canPay}} The receipt goes to {{user.username}}.{{/unless}}{{else}} We are sending the receipt to {{user.username}}.{{/if}}{{/if}}</p>
+        {{/if}}
         <dl class="order-facts">
             <div><dt>Order number</dt><dd class="num">{{order.orderNumber}}</dd></div>
             <div><dt>Date</dt><dd class="num">{{date order.createdAt}}</dd></div>
@@ -16,7 +21,7 @@
         <div class="row row-total"><span>Total</span><span class="num">${{money order.totalPrice}}</span></div>
         {{#if payment}}
         <div class="row"><span>Charged in won (test)</span><span class="num">{{payment.amount}}</span></div>
-        {{#if payment.refunded}}<div class="row"><span>Refunded</span><span class="num">{{payment.refunded}}</span></div>{{/if}}
+        {{#if payment.refunded}}<div class="row"><span>Refunded {{date payment.refundedAt}}</span><span class="num">{{payment.refunded}}</span></div>{{/if}}
         {{#if payment.pending}}
         <p class="notice" data-refresh="4">The payment server is taking a moment. Your order is saved, and this page updates by itself.</p>
         {{/if}}
@@ -29,11 +34,14 @@
             <button class="btn{{#if payment.pending}} btn-line{{/if}}" type="submit">Try the payment again</button>
         </form>
         {{/if}}
-        {{#if payment.tid}}<p class="muted">Transaction {{payment.tid}}. <a href="{{payment.consoleUrl}}">Open the payment server</a></p>{{/if}}
+        {{#if payment.tid}}<p class="muted">Transaction {{payment.tid}}</p>{{/if}}
+        {{#if payment.canRefund}}{{#if refundFailed}}
+        <p class="alert" role="alert">The refund did not go through. Check the amount and try again. You will not be refunded twice.</p>
+        {{/if}}{{/if}}
         {{/if}}
         <div class="actions">
-            <a class="btn" href="/user/dashboard">See my orders</a>
-            <a class="btn btn-line" href="/">Home</a>
+            <a class="btn" href="/user/dashboard/user">See my orders</a>
+            {{#if payment.canRefund}}{{> refundButton orderNumber=order.orderNumber}}{{else}}<a class="btn btn-line" href="/">Home</a>{{/if}}
         </div>
     </div>
 </div>

@@ -22,6 +22,7 @@ const orderSchema = new mongoose.Schema(
           status: { type: String, enum: ["PENDING", "PAID", "FAILED", "PARTIAL_CANCELED", "CANCELED"], required: true },
           amount: { type: Number, required: true },
           canceledAmount: { type: Number, default: 0 },
+          refundedAt: Date,
           tid: String,
           reason: String,
         },

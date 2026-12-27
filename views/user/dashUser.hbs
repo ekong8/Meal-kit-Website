@@ -12,6 +12,8 @@
         <h3 class="num"><a href="/order/complete/{{orderNumber}}">{{orderNumber}}</a></h3>
         <span class="price">${{money totalPrice}}</span>
         <p class="muted">{{date createdAt}} · {{#if payment}}<strong>{{payment.label}}</strong> · {{/if}} {{#each details}}{{name}} × {{quantity}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+        {{#if payment.refunded}}<p class="order-refund">Refunded <span class="num">{{payment.refunded}}</span> on {{date payment.refundedAt}}</p>{{/if}}
+        {{#if payment.canRefund}}{{> refundButton}}{{/if}}
     </article>
     {{/each}}
     {{else}}

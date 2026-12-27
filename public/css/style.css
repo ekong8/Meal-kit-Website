@@ -228,7 +228,9 @@ img.is-broken { visibility: hidden; } /* 사진을 못 불러오면 어두운 �
 .summary .muted { margin-top: 14px; font-size: 0.9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .order { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding-block: 22px; border-bottom: 1px solid var(--line); }
-.order .price { align-self: center; grid-row: span 2; }
+.order .price { text-align: right; }
+.order p { grid-column: 1; }
+.order form { grid-area: 2 / 2 / span 2; justify-self: end; margin-top: 8px; }
 .empty { padding: 72px 20px; border-radius: var(--radius); background: var(--tint); text-align: center; }
 .empty p { margin: 10px 0 24px; color: var(--muted); }
 
@@ -315,6 +317,8 @@ td.cell-wrap { min-width: 240px; color: var(--muted); font-size: 0.95rem; white-
   .related { margin-top: 72px; }
 }
 @media (max-width: 620px) {
+  .order p, .order form { grid-area: auto / 1 / auto / -1; justify-self: start; }
+  .order form { margin-top: 10px; }
   .site-header .wrap { flex-wrap: wrap; gap: 4px 18px; padding-block: 12px; }
   .site-nav { order: 3; width: 100%; }
   .account { gap: 12px; }

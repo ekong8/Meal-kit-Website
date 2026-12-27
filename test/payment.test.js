@@ -2,9 +2,10 @@ const { test, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 const crypto = require("crypto")
 const { createServer } = require("http")
-const { start, stop, createMember, url } = require("./helpers")
+const { start, stop, createClient, createMember, url } = require("./helpers")
 const Meal = require("../models/meal")
 const Order = require("../models/order")
+const User = require("../models/User")
 const mailer = require("../lib/mailer")
 const payment = require("../services/payment")
 
@@ -19,10 +20,10 @@ before(async () => {
     let body = ""
     req.on("data", (chunk) => (body += chunk))
     req.on("end", () => {
-      if (req.method === "GET") return res.end()
-      const request = JSON.parse(body)
+      if (req.url === "/") return res.end()
+      const request = body ? JSON.parse(body) : {}
       requests.push({ ...request, apiKey: req.headers["x-api-key"] })
-      const { http, ...result } = answer(request)
+      const { http, ...result } = answer(request, req)
       res.writeHead(http, { "content-type": "application/json" }).end(JSON.stringify(result))
     })
   })
@@ -170,4 +171,76 @@ test("다른 회원의 주문은 결제할 수 없다", async () => {
   const { location } = await order()
   const { request } = await createMember()
   assert.equal((await request("POST", `${location}/pay`)).status, 404)
+})
+
+const refunded = (orderNo, canceledAmount) =>
+  result(orderNo, 22330, { status: canceledAmount === 22330 ? "CANCELED" : "PARTIAL_CANCELED", canceledAmount })
+
+test("내 주문에서 환불하면 환불 금액과 날짜가 보이고, 두 번 환불되지 않는다", async () => {
+  const { request, location, orderNumber } = await order()
+  assert.match((await request("GET", "/user/dashboard/user")).body, /refund ₩22,330\?/)
+
+  let path
+  answer = (_, req) => ((path = req.url), { http: 200, ...refunded(orderNumber, 22330) })
+  assert.equal((await request("POST", `${location}/refund`)).location, location)
+  assert.equal(path, "/v1/payments/T1/cancels")
+  assert.equal(requests[1].amount, 22330)
+  assert.equal(requests[1].cancelId, `REFUND-${orderNumber}-0`)
+
+  const list = (await request("GET", "/user/dashboard/user")).body
+  assert.match(list, /<strong>Refunded<\/strong>[\s\S]*₩22,330<\/span> on \w+/)
+  assert.doesNotMatch(list, /Cancel and refund/)
+  assert.match((await request("GET", location)).body, /Order canceled/)
+  await request("POST", `${location}/refund`)
+  assert.equal(requests.length, 2)
+})
+
+test("일부 환불된 주문은 남은 금액만 환불한다", async () => {
+  const { request, location, orderNumber } = await order()
+  await notify(refunded(orderNumber, 5000))
+  answer = () => ({ http: 200, ...refunded(orderNumber, 22330) })
+  await request("POST", `${location}/refund`)
+  assert.equal(requests[1].amount, 17330)
+  assert.equal((await paymentOf(orderNumber)).status, "CANCELED")
+})
+
+test("환불 응답이 없으면 결제 완료로 남고, 같은 취소 번호로 다시 요청한다", async (t) => {
+  t.mock.method(console, "error", () => {})
+  const { request, location, orderNumber } = await order()
+  answer = () => ({ http: 503 })
+  const failed = (await request("POST", `${location}/refund`)).location
+  assert.match((await request("GET", failed)).body, /refund did not go through/)
+  assert.equal((await paymentOf(orderNumber)).status, "PAID")
+
+  answer = () => ({ http: 200, ...refunded(orderNumber, 22330) })
+  await request("POST", `${location}/refund`)
+  assert.equal(requests[2].cancelId, requests[1].cancelId)
+  assert.equal((await paymentOf(orderNumber)).status, "CANCELED")
+})
+
+test("관리자가 먼저 환불했으면 결제 서버의 최신 상태로 맞춘다", async (t) => {
+  t.mock.method(console, "error", () => {})
+  const { request, location, orderNumber } = await order()
+  answer = (_, req) => (req.method === "POST" ? { http: 409 } : { http: 200, ...refunded(orderNumber, 22330) })
+  assert.equal((await request("POST", `${location}/refund`)).location, location)
+  assert.equal((await paymentOf(orderNumber)).status, "CANCELED")
+})
+
+test("다른 회원의 주문은 환불할 수 없다", async () => {
+  const { location, orderNumber } = await order()
+  const { request } = await createMember()
+  assert.equal((await request("POST", `${location}/refund`)).status, 404)
+  assert.equal(requests.length, 1)
+  assert.equal((await paymentOf(orderNumber)).status, "PAID")
+})
+
+test("결제 관리 화면 주소는 관리자에게만 보인다", async () => {
+  const { request, location } = await order()
+  for (const page of [location, "/user/dashboard/user", "/order/cart"]) {
+    assert.ok(!(await request("GET", page)).body.includes(process.env.PAYMENT_API_URL), page)
+  }
+  await User.create({ firstName: "A", lastName: "D", username: "admin@example.com", password: "password123", isClerk: true })
+  const admin = createClient()
+  await admin("POST", "/user/login", { username: "admin@example.com", password: "password123" })
+  assert.ok((await admin("GET", "/user/dashboard/admin")).body.includes(process.env.PAYMENT_API_URL))
 })

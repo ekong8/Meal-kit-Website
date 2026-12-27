@@ -4,7 +4,7 @@ const User = require("../models/User")
 const Meal = require("../models/meal")
 const Category = require("../models/mealCategory")
 const Order = require("../models/order")
-const { describe } = require("../services/payment")
+const { describe, isEnabled: isPaymentEnabled } = require("../services/payment")
 const mailer = require("../lib/mailer")
 const viewEngine = require("../renderer")
 const asyncHandler = require("../middleware/asyncHandler")
@@ -106,6 +106,7 @@ router.get("/dashboard/admin", isAdmin, asyncHandler(async (req, res) => {
     title: "Manage meals",
     meals: meals.map((meal) => ({ ...meal, categoryName: nameOf.get(meal.category) || "None" })),
     categories,
+    paymentConsoleUrl: isPaymentEnabled() && process.env.PAYMENT_API_URL,
   })
 }))
 

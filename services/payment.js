@@ -16,26 +16,29 @@ const toKrw = (usd) => Math.round(usd * Number(process.env.KRW_PER_USD || 1400))
 
 const newPayment = (totalPrice) => (isEnabled() ? { status: "PENDING", amount: toKrw(totalPrice) } : undefined)
 
+async function callApi(path, body) {
+  const response = await fetch(new URL(path, process.env.PAYMENT_API_URL), {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "X-API-KEY": process.env.PAYMENT_API_KEY },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  })
+  if (response.status >= 500) throw new Error(`Payment API responded with ${response.status}`)
+  return { response, result: await response.json() }
+}
+
 /**
  * 결제를 요청합니다. 주문번호로 요청하므로 여러 번 보내도 한 번만 결제됩니다.
  * 응답이 없으면 실패로 단정하지 않고 PENDING으로 둔 채 뒤에서 다시 요청합니다.
  */
 async function pay(order, card = "SUCCESS", attempt = 0) {
-  let response
   try {
-    response = await fetch(new URL("/v1/payments", process.env.PAYMENT_API_URL), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-API-KEY": process.env.PAYMENT_API_KEY },
-      body: JSON.stringify({
-        orderNo: order.orderNumber,
-        productName: productName(order).slice(0, 100),
-        amount: order.payment.amount,
-        card: CARDS.includes(card) ? card : "SUCCESS",
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    const { response, result } = await callApi("/v1/payments", {
+      orderNo: order.orderNumber,
+      productName: productName(order).slice(0, 100),
+      amount: order.payment.amount,
+      card: CARDS.includes(card) ? card : "SUCCESS",
     })
-    if (response.status >= 500) throw new Error(`Payment API responded with ${response.status}`)
-    const result = await response.json()
 
     if (response.status === 402) return markDeclined(order.orderNumber, result.declineReason)
     if (!response.ok) {
@@ -66,6 +69,35 @@ function productName({ details }) {
   return details.length === 1 ? details[0].name : `${details[0].name} 외 ${details.length - 1}건`
 }
 
+/**
+ * 아직 환불하지 않은 금액을 모두 환불합니다.
+ * 취소 번호를 주문번호와 이미 환불한 금액으로 만들어, 여러 번 눌러도 한 번만 환불됩니다.
+ *
+ * @returns {Promise<boolean>} 환불됐으면 true
+ */
+async function refund({ orderNumber, payment }) {
+  const path = `/v1/payments/${payment.tid}`
+  try {
+    const { response, result } = await callApi(`${path}/cancels`, {
+      cancelId: `REFUND-${orderNumber}-${payment.canceledAmount}`,
+      amount: payment.amount - payment.canceledAmount,
+      reason: "고객 주문 취소",
+    })
+    if (response.ok) {
+      await applyResult(result)
+      return true
+    }
+    console.error("Refund request rejected:", response.status, result.code)
+    // 관리자가 먼저 환불했을 수 있으므로 결제 서버의 최신 상태를 가져와 맞춥니다.
+    const latest = await callApi(path)
+    if (latest.response.ok) await applyResult(latest.result)
+    return latest.result.status === "CANCELED"
+  } catch (err) {
+    console.error("Refund failed:", err.message)
+    return false
+  }
+}
+
 const markDeclined = (orderNumber, reason) =>
   Order.updateOne(
     { orderNumber, "payment.status": { $in: ["PENDING", "FAILED"] } },
@@ -90,6 +122,7 @@ async function applyResult({ orderNo, tid, status, amount, canceledAmount }) {
         "payment.status": status === "APPROVED" ? "PAID" : status,
         "payment.tid": tid,
         "payment.canceledAmount": canceledAmount,
+        ...(canceledAmount > current.payment.canceledAmount && { "payment.refundedAt": new Date() }),
       },
       $unset: { "payment.reason": 1 },
     },
@@ -132,16 +165,19 @@ function describe({ payment }) {
     label: LABELS[payment.status],
     amount: krw(payment.amount),
     refunded: payment.canceledAmount > 0 && krw(payment.canceledAmount),
+    refundedAt: payment.refundedAt,
+    refundable: krw(payment.amount - payment.canceledAmount),
     tid: payment.tid,
     pending: payment.status === "PENDING",
     failed: payment.status === "FAILED",
+    canceled: payment.status === "CANCELED",
     canPay: isEnabled() && ["PENDING", "FAILED"].includes(payment.status),
-    consoleUrl: process.env.PAYMENT_API_URL,
+    canRefund: isEnabled() && ["PAID", "PARTIAL_CANCELED"].includes(payment.status),
   }
 }
 
 module.exports = {
-  isEnabled, newPayment, pay, applyResult, isValidSignature, wakeUp, describe,
+  isEnabled, newPayment, pay, refund, applyResult, isValidSignature, wakeUp, describe,
   retryDelays: RETRY_DELAYS_MS,
   onPaid: () => {},
 }

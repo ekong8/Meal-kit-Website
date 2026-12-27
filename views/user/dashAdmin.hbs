@@ -4,7 +4,10 @@
             <h1>Manage meals</h1>
             <p class="muted">Welcome, {{user.firstName}} {{user.lastName}}</p>
         </div>
-        <a class="btn" href="/mealkit/create">Add a meal</a>
+        <div class="actions">
+            {{#if paymentConsoleUrl}}<a class="btn btn-line" href="{{paymentConsoleUrl}}">Payments and settlement</a>{{/if}}
+            <a class="btn" href="/mealkit/create">Add a meal</a>
+        </div>
     </div>
     <div class="table-scroll">
         <table>
